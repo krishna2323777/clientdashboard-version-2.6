@@ -9,7 +9,19 @@ import {
   FaUserTie, 
   FaUsers, 
   FaTimes,
-  FaPlus
+  FaPlus,
+  FaSearch,
+  FaFilter,
+  FaDownload,
+  FaFileAlt,
+  FaUser,
+  FaDollarSign,
+  FaShieldAlt,
+  FaChartBar,
+  FaCalendar,
+  FaExclamationTriangle,
+  FaClock,
+  FaEye
 } from 'react-icons/fa';
 import { 
   MdBusinessCenter,
@@ -29,6 +41,14 @@ const GenerateForms = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState(null);
+  
+  // Document management state (from CompanyImport)
+  const [selectedCategory, setSelectedCategory] = useState('statutory');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterType, setFilterType] = useState('Statutory');
+  const [documents, setDocuments] = useState([]);
+  const [insights, setInsights] = useState([]);
+  const [deadlines, setDeadlines] = useState([]);
   
   // Get navigation state
   const location = window.location;
@@ -126,6 +146,9 @@ const GenerateForms = () => {
       if (user) {
         setUserId(user.id);
         await fetchCompanyData(user.id);
+        await fetchDocuments();
+        await fetchDeadlines();
+        await fetchInsights();
       }
     } catch (error) {
       console.error('Error:', error);
@@ -133,52 +156,316 @@ const GenerateForms = () => {
     setLoading(false);
   };
 
+  // Document management functions (from CompanyImport)
+  const fetchDocuments = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      // Fetch documents from various tables based on your database structure
+      const { data: kycDocs, error: kycError } = await supabase
+        .from('kyc_documents')
+        .select('*')
+        .eq('user_id', user.id);
+
+      const { data: financialDocs, error: financialError } = await supabase
+        .from('financial_documents')
+        .select('*')
+        .eq('user_id', user.id);
+
+      // Combine and format documents
+      const allDocs = [];
+      
+      if (kycDocs && !kycError) {
+        kycDocs.forEach(doc => {
+          allDocs.push({
+            id: doc.id,
+            name: doc.doc_type || 'KYC Document',
+            date: new Date(doc.created_at).toLocaleDateString(),
+            size: doc.file_size || 'Unknown',
+            type: doc.file_type || 'PDF',
+            status: doc.status || 'Pending',
+            category: 'compliance',
+            source: 'KYC Upload'
+          });
+        });
+      }
+
+      if (financialDocs && !financialError) {
+        financialDocs.forEach(doc => {
+          allDocs.push({
+            id: doc.id,
+            name: doc.document_name || 'Financial Document',
+            date: new Date(doc.created_at).toLocaleDateString(),
+            size: doc.file_size || 'Unknown',
+            type: doc.file_type || 'PDF',
+            status: doc.status || 'Valid',
+            category: 'financial',
+            source: 'Financial Upload'
+          });
+        });
+      }
+
+      setDocuments(allDocs);
+    } catch (error) {
+      console.error('Error fetching documents:', error);
+      setDocuments([]);
+    }
+  };
+
+  const fetchInsights = async () => {
+    try {
+      // Generate insights based on available company data
+      const insightsList = [];
+      
+      if (formData.vatNumber && formData.vatNumber !== '') {
+        insightsList.push({
+          title: "Tax Profile",
+          description: "VAT registered company with tax obligations",
+          source: "From company registration data"
+        });
+      }
+
+      if (formData.type && formData.type !== '') {
+        insightsList.push({
+          title: "Corporate Structure",
+          description: `${formData.type.split(' • ')[0]} company structure`,
+          source: "From company formation data"
+        });
+      }
+
+      // Add default insight if none available
+      if (insightsList.length === 0) {
+        insightsList.push({
+          title: "Company Profile",
+          description: "Complete your company profile to unlock insights",
+          source: "Profile completion required"
+        });
+      }
+
+      setInsights(insightsList);
+    } catch (error) {
+      console.error('Error generating insights:', error);
+      setInsights([{
+        title: "Error",
+        description: "Unable to generate insights",
+        source: "System error"
+      }]);
+    }
+  };
+
+  const fetchDeadlines = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      // Fetch deadlines from your database
+      const { data: deadlineData, error: deadlineError } = await supabase
+        .from('company_deadlines')
+        .select('*')
+        .eq('user_id', user.id)
+        .gte('due_date', new Date().toISOString())
+        .order('due_date', { ascending: true });
+
+      if (deadlineError && deadlineError.code !== 'PGRST116') {
+        console.warn('Error fetching deadlines:', deadlineError);
+      }
+
+      if (deadlineData && deadlineData.length > 0) {
+        const formattedDeadlines = deadlineData.map(deadline => {
+          const dueDate = new Date(deadline.due_date);
+          const today = new Date();
+          const daysRemaining = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+          
+          return {
+            title: deadline.title || 'Upcoming Deadline',
+            dueDate: dueDate.toLocaleDateString(),
+            daysRemaining: daysRemaining,
+            source: deadline.source || 'Company System',
+            priority: daysRemaining <= 30 ? 'high' : daysRemaining <= 60 ? 'medium' : 'low'
+          };
+        });
+        setDeadlines(formattedDeadlines);
+      } else {
+        // Set default deadlines based on company type
+        const defaultDeadlines = [
+          {
+            title: "Annual Report Filing",
+            dueDate: new Date(new Date().getFullYear() + 1, 0, 31).toLocaleDateString(),
+            daysRemaining: 365,
+            source: "Annual Compliance",
+            priority: "low"
+          },
+          {
+            title: "Tax Return Filing",
+            dueDate: new Date(new Date().getFullYear(), 3, 30).toLocaleDateString(),
+            daysRemaining: 120,
+            source: "Tax Compliance",
+            priority: "medium"
+          }
+        ];
+        setDeadlines(defaultDeadlines);
+      }
+    } catch (error) {
+      console.error('Error fetching deadlines:', error);
+      setDeadlines([]);
+    }
+  };
+
   const fetchCompanyData = async (userId) => {
     try {
-      const { data, error } = await supabase
+      // Try to fetch from company_info first
+      let { data: companyData, error } = await supabase
         .from('company_info')
         .select('*')
         .eq('user_id', userId)
         .single();
 
-      if (error && error.code !== 'PGRST116') throw error;
+      let directorsArr = [];
+      let shareholdersArr = [];
+      let corporateHistoryArr = [];
 
-      if (data) {
+      if (error && error.code !== 'PGRST116') {
+        console.log('Error fetching from company_info:', error);
+      }
+
+      if (companyData) {
+        console.log('Company data received:', companyData);
+        
+        // Extract directors, shareholders, and corporate history
+        if (companyData.directors) {
+          directorsArr = typeof companyData.directors === 'string'
+            ? JSON.parse(companyData.directors)
+            : companyData.directors;
+        }
+        
+        if (companyData.shareholders) {
+          shareholdersArr = typeof companyData.shareholders === 'string'
+            ? JSON.parse(companyData.shareholders)
+            : companyData.shareholders;
+        }
+        
+        if (companyData.corporate_history) {
+          corporateHistoryArr = typeof companyData.corporate_history === 'string'
+            ? JSON.parse(companyData.corporate_history)
+            : companyData.corporate_history;
+        }
+      }
+
+      // If no company_info found or no directors, try user_profiles
+      if (!companyData || directorsArr.length === 0) {
+        console.log('No company_info found or no directors, trying user_profiles...');
+        const { data: userProfile, error: profileError } = await supabase
+          .from('user_profiles')
+          .select('directors, shareholders, corporate_history')
+          .eq('user_id', userId)
+          .single();
+        
+        if (profileError && profileError.code !== 'PGRST116') {
+          console.log('Error fetching from user_profiles:', profileError);
+        }
+        
+        if (userProfile) {
+          console.log('User profile data received:', userProfile);
+          
+          if (userProfile.directors && directorsArr.length === 0) {
+            directorsArr = typeof userProfile.directors === 'string'
+              ? JSON.parse(userProfile.directors)
+              : userProfile.directors;
+          }
+          
+          if (userProfile.shareholders && shareholdersArr.length === 0) {
+            shareholdersArr = typeof userProfile.shareholders === 'string'
+              ? JSON.parse(userProfile.shareholders)
+              : userProfile.shareholders;
+          }
+          
+          if (userProfile.corporate_history && corporateHistoryArr.length === 0) {
+            corporateHistoryArr = typeof userProfile.corporate_history === 'string'
+              ? JSON.parse(userProfile.corporate_history)
+              : userProfile.corporate_history;
+          }
+        }
+      }
+
+      // If still no directors, try target_companies
+      if (directorsArr.length === 0) {
+        console.log('No directors found, trying target_companies...');
+        const { data: targetCompanies, error: targetError } = await supabase
+          .from('target_companies')
+          .select('directors, shareholders, corporate_history')
+          .eq('user_id', userId);
+        
+        if (targetError) {
+          console.log('Error fetching from target_companies:', targetError);
+        }
+        
+        if (targetCompanies && targetCompanies.length > 0) {
+          console.log('Target companies data received:', targetCompanies);
+          
+          // Use the first company's data
+          const firstCompany = targetCompanies[0];
+          
+          if (firstCompany?.directors && directorsArr.length === 0) {
+            directorsArr = typeof firstCompany.directors === 'string'
+              ? JSON.parse(firstCompany.directors)
+              : firstCompany.directors;
+          }
+          
+          if (firstCompany?.shareholders && shareholdersArr.length === 0) {
+            shareholdersArr = typeof firstCompany.shareholders === 'string'
+              ? JSON.parse(firstCompany.shareholders)
+              : firstCompany.shareholders;
+          }
+          
+          if (firstCompany?.corporate_history && corporateHistoryArr.length === 0) {
+            corporateHistoryArr = typeof firstCompany.corporate_history === 'string'
+              ? JSON.parse(firstCompany.corporate_history)
+              : firstCompany.corporate_history;
+          }
+        }
+      }
+
+      console.log('Final directors array:', directorsArr);
+      console.log('Final shareholders array:', shareholdersArr);
+      console.log('Final corporate history array:', corporateHistoryArr);
+
+      // Set form data with comprehensive information
         setFormData(prev => ({
           ...prev,
-          name: data.company_name || '',
-          type: `${data.company_type || 'Private Limited Company'} • ${data.status || 'Active'}`,
-          regNumber: data.reg_number || '',
-          incorporationDate: data.incorporation_date || '',
-          fiscalYearEnd: data.fiscal_year_end || '',
-          shareCapital: data.share_capital || '',
-          firstBookYear: data.first_book_year || '',
-          vatNumber: data.vat_number || '',
-          vatFilingFreq: data.vat_filing_freq || 'Quarterly',
-          vatFilingMonths: data.vat_filing_months || '',
-          corporateTaxNumber: data.corporate_tax_number || '',
-          employerRegistration: data.employer_registration || 'Yes',
-          employerNumber: data.employer_number || '',
-          annualFilingDeadline: data.annual_filing_deadline || '',
-          taxReturnDeadline: data.tax_return_deadline || '',
-          bankName: data.bank_name || '',
-          iban: data.iban || '',
-          bic: data.bic || '',
-          email: data.email || '',
-          phone: data.phone || '',
-          website: data.website || '',
-          linkedin: data.linkedin || '',
-          address: data.registered_address || '',
-          authorizedCapital: data.authorized_capital || '',
-          issuedCapital: data.issued_capital || '',
-          paidUpCapital: data.paid_up_capital || '',
-          numberOfShares: data.number_of_shares || '',
-          nominalValuePerShare: data.nominal_value_per_share || '',
-          shareholders: data.shareholders || [],
-          directors: data.directors || [],
-          corporateHistory: data.corporate_history || []
-        }));
-      }
+        name: companyData?.company_name || '',
+        type: `${companyData?.company_type || 'Private Limited Company'} • ${companyData?.status || 'Active'}`,
+        regNumber: companyData?.reg_number || '',
+        incorporationDate: companyData?.incorporation_date || '',
+        fiscalYearEnd: companyData?.fiscal_year_end || '',
+        shareCapital: companyData?.share_capital || '',
+        firstBookYear: companyData?.first_book_year || '',
+        vatNumber: companyData?.vat_number || '',
+        vatFilingFreq: companyData?.vat_filing_freq || 'Quarterly',
+        vatFilingMonths: companyData?.vat_filing_months || '',
+        corporateTaxNumber: companyData?.corporate_tax_number || '',
+        employerRegistration: companyData?.employer_registration || 'Yes',
+        employerNumber: companyData?.employer_number || '',
+        annualFilingDeadline: companyData?.annual_filing_deadline || '',
+        taxReturnDeadline: companyData?.tax_return_deadline || '',
+        bankName: companyData?.bank_name || '',
+        iban: companyData?.iban || '',
+        bic: companyData?.bic || '',
+        email: companyData?.email || '',
+        phone: companyData?.phone || '',
+        website: companyData?.website || '',
+        linkedin: companyData?.linkedin || '',
+        address: companyData?.registered_address || '',
+        authorizedCapital: companyData?.authorized_capital || '',
+        issuedCapital: companyData?.issued_capital || '',
+        paidUpCapital: companyData?.paid_up_capital || '',
+        numberOfShares: companyData?.number_of_shares || '',
+        nominalValuePerShare: companyData?.nominal_value_per_share || '',
+        shareholders: shareholdersArr,
+        directors: directorsArr,
+        corporateHistory: corporateHistoryArr
+      }));
+
     } catch (error) {
       console.error('Error fetching company data:', error);
     }
@@ -415,21 +702,34 @@ const GenerateForms = () => {
   };
 
   const calculateTotalShares = () => {
-    return formData.shareholders.reduce((sum, shareholder) => 
-      sum + parseInt(shareholder.shares.replace(/,/g, '') || 0), 0
-    );
+    const shareholders = Array.isArray(formData.shareholders) ? formData.shareholders : [];
+    return shareholders.reduce((sum, shareholder) => {
+      // Ensure shares is a string and handle undefined/null values
+      const sharesValue = shareholder?.shares || '0';
+      const sharesString = String(sharesValue);
+      const cleanShares = sharesString.replace(/,/g, '');
+      return sum + parseInt(cleanShares || 0);
+    }, 0);
   };
 
   const updateShareholderPercentages = () => {
     const totalShares = calculateTotalShares();
     setFormData(prev => ({
       ...prev,
-      shareholders: prev.shareholders.map(shareholder => ({
+      shareholders: prev.shareholders.map(shareholder => {
+        // Ensure shares is a string and handle undefined/null values
+        const sharesValue = shareholder?.shares || '0';
+        const sharesString = String(sharesValue);
+        const cleanShares = sharesString.replace(/,/g, '');
+        const sharesNumber = parseInt(cleanShares || 0);
+        
+        return {
         ...shareholder,
         percentage: totalShares > 0 
-          ? ((parseInt(shareholder.shares.replace(/,/g, '') || 0) / totalShares) * 100).toFixed(0)
+            ? ((sharesNumber / totalShares) * 100).toFixed(0)
           : '0'
-      }))
+        };
+      })
     }));
   };
 
@@ -785,6 +1085,9 @@ const GenerateForms = () => {
   };
 
   const renderShareholdingStructure = () => {
+    // Ensure shareholders is always an array
+    const shareholders = Array.isArray(formData.shareholders) ? formData.shareholders : [];
+    
     return (
       <div className="shareholding-section">
         <div className="section-header">
@@ -803,7 +1106,7 @@ const GenerateForms = () => {
             <span>Percentage</span>
             {isEditing && <span>Actions</span>}
           </div>
-          {formData.shareholders.map((shareholder, index) => (
+          {shareholders.map((shareholder, index) => (
             <div key={index} className="table-row">
               {isEditing ? (
                 <>
@@ -826,10 +1129,14 @@ const GenerateForms = () => {
                     type="text"
                     className="form-control"
                     placeholder="Number of Shares"
-                    value={shareholder.shares}
+                    value={shareholder.shares || ''}
                     onChange={(e) => {
-                      handleShareholderChange(index, 'shares', e.target.value);
+                      const newShares = e.target.value || '0';
+                      handleShareholderChange(index, 'shares', newShares);
+                      // Add a small delay to ensure state is updated before calculating percentages
+                      setTimeout(() => {
                       updateShareholderPercentages();
+                      }, 100);
                     }}
                   />
                   <span className="percentage">{shareholder.percentage}%</span>
@@ -863,6 +1170,10 @@ const GenerateForms = () => {
   };
 
   const renderManagementAndOwnership = () => {
+    // Ensure arrays are always arrays
+    const directors = Array.isArray(formData.directors) ? formData.directors : [];
+    const shareholders = Array.isArray(formData.shareholders) ? formData.shareholders : [];
+    
     return (
       <div className="management-section">
         <div className="management-header">
@@ -877,12 +1188,12 @@ const GenerateForms = () => {
         {/* Directors Section */}
         <h3 className="subsection-title">Directors</h3>
         <div className="directors-grid">
-          {formData.directors.length === 0 && !isEditing ? (
+          {directors.length === 0 && !isEditing ? (
             <div className="empty-state">
               <p>No directors added yet</p>
             </div>
           ) : (
-            formData.directors.map((director, index) => (
+            directors.map((director, index) => (
               <div key={index} className="person-card">
                 {isEditing && (
                   <button className="btn-remove" onClick={() => handleRemoveDirector(index)}>
@@ -971,12 +1282,12 @@ const GenerateForms = () => {
         {/* Shareholders Section */}
         <h3 className="subsection-title">Shareholders</h3>
         <div className="shareholders-grid">
-          {formData.shareholders.length === 0 && !isEditing ? (
+          {shareholders.length === 0 && !isEditing ? (
             <div className="empty-state">
               <p>No shareholders added yet</p>
             </div>
           ) : (
-            formData.shareholders.map((shareholder, index) => (
+            shareholders.map((shareholder, index) => (
               <div key={index} className="shareholder-card">
                 {isEditing && (
                   <button className="btn-remove" onClick={() => handleRemoveShareholder(index)}>
@@ -1011,10 +1322,14 @@ const GenerateForms = () => {
                             type="text"
                             className="form-control"
                             placeholder="Number of Shares"
-                            value={shareholder.shares}
+                            value={shareholder.shares || ''}
                             onChange={(e) => {
-                              handleShareholderChange(index, 'shares', e.target.value);
+                              const newShares = e.target.value || '0';
+                              handleShareholderChange(index, 'shares', newShares);
+                              // Add a small delay to ensure state is updated before calculating percentages
+                              setTimeout(() => {
                               updateShareholderPercentages();
+                              }, 100);
                             }}
                           />
                         </div>
@@ -1048,6 +1363,9 @@ const GenerateForms = () => {
   };
 
   const renderCorporateHistory = () => {
+    // Ensure corporateHistory is always an array
+    const corporateHistory = Array.isArray(formData.corporateHistory) ? formData.corporateHistory : [];
+    
     return (
       <div className="corporate-history-section">
         <div className="section-header">
@@ -1060,7 +1378,7 @@ const GenerateForms = () => {
         </div>
 
         <div className="timeline">
-          {formData.corporateHistory?.map((event, index) => (
+          {corporateHistory.map((event, index) => (
             <div key={index} className="timeline-item">
               <div className="timeline-marker"></div>
               <div className="timeline-content1">
@@ -1166,6 +1484,67 @@ const GenerateForms = () => {
      
     );
   };
+
+  // Document management functions (from CompanyImport)
+  const documentCategories = [
+    { id: 'statutory', name: 'Statutory Documents', icon: FaFileAlt, count: documents.filter(d => d.category === 'statutory').length },
+    { id: 'ownership', name: 'Ownership Documents', icon: FaUser, count: documents.filter(d => d.category === 'ownership').length },
+    { id: 'tax', name: 'Tax Documents', icon: FaDollarSign, count: documents.filter(d => d.category === 'tax').length },
+    { id: 'management', name: 'Management Documents', icon: FaUser, count: documents.filter(d => d.category === 'management').length },
+    { id: 'compliance', name: 'Compliance Documents', icon: FaShieldAlt, count: documents.filter(d => d.category === 'compliance').length },
+    { id: 'financial', name: 'Financial Documents', icon: FaFileAlt, count: documents.filter(d => d.category === 'financial').length }
+  ];
+
+  const handleCategorySelect = (categoryId) => {
+    setSelectedCategory(categoryId);
+  };
+
+  const handleUploadDocument = () => {
+    // Implement document upload functionality
+    console.log('Uploading document');
+  };
+
+  const handleViewDocument = (document) => {
+    // Implement document viewing functionality
+    console.log('Viewing document:', document.name);
+  };
+
+  const handleDownloadDocument = (document) => {
+    // Implement document download functionality
+    console.log('Downloading document:', document.name);
+  };
+
+  const getPriorityColor = (priority) => {
+    switch (priority) {
+      case 'high':
+        return '#FF6B6B';
+      case 'medium':
+        return '#FFA726';
+      default:
+        return '#4ECDC4';
+    }
+  };
+
+  const getPriorityIcon = (priority) => {
+    switch (priority) {
+      case 'high':
+        return <FaExclamationTriangle size={16} color="#FF6B6B" />;
+      case 'medium':
+        return <FaClock size={16} color="#FFA726" />;
+      default:
+        return <FaClock size={16} color="#4ECDC4" />;
+    }
+  };
+
+  const filteredDocuments = documents.filter(doc => {
+    if (selectedCategory === 'statutory') return doc.category === 'statutory';
+    if (selectedCategory === 'ownership') return doc.category === 'ownership';
+    if (selectedCategory === 'tax') return doc.category === 'tax';
+    if (selectedCategory === 'management') return doc.category === 'management';
+    if (selectedCategory === 'compliance') return doc.category === 'compliance';
+    if (selectedCategory === 'financial') return doc.category === 'financial';
+    return true;
+  });
 
   if (loading) {
     return <div>Loading...</div>;
@@ -1470,6 +1849,157 @@ const GenerateForms = () => {
                     ) : (
                       <p>{formData.address}</p>
                     )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Document Management Section */}
+            <div style={{ marginTop: '2rem' }}>
+              {/* Top Header with Search and Filter */}
+              <div className="search-header">
+                <div className="search-section">
+                  <div className="search-bar">
+                    <FaSearch size={16} className="search-icon" />
+                    <input
+                      type="text"
+                      placeholder="Search documents and data..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="search-input"
+                    />
+                  </div>
+                </div>
+                <div className="filter-section">
+                  <span className="filter-label">Filter by:</span>
+                  <select
+                    value={filterType}
+                    onChange={(e) => setFilterType(e.target.value)}
+                    className="filter-dropdown"
+                  >
+                    <option value="All">All Documents</option>
+                    <option value="Statutory">Statutory</option>
+                    <option value="Tax">Tax Documents</option>
+                    <option value="Financial">Financial Documents</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Document Categories Row */}
+              <div className="document-categories">
+                {documentCategories.map((category) => (
+                  <div
+                    key={category.id}
+                    className={`category-card ${selectedCategory === category.id ? 'selected' : ''}`}
+                    onClick={() => handleCategorySelect(category.id)}
+                  >
+                    <div className="category-icon">
+                      <category.icon size={20} />
+                    </div>
+                    <div className="category-info">
+                      <h3 className="category-name">{category.name}</h3>
+                      <p className="category-count">{category.count} documents</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Main Content Area for Documents */}
+              <div className="main-content-area">
+                {/* Left Side - Documents Section */}
+                <div className="documents-section">
+                  <div className="section-header">
+                    <h2 className="section-title">{documentCategories.find(c => c.id === selectedCategory)?.name || 'Documents'}</h2>
+                    <button className="upload-btn" onClick={handleUploadDocument}>
+                      <FaPlus size={16} />
+                      <span>Upload Document</span>
+                    </button>
+                  </div>
+                  
+                  <div className="documents-list">
+                    {filteredDocuments.length > 0 ? (
+                      filteredDocuments.map((document, index) => (
+                        <div key={index} className="document-item">
+                          <div className="document-info">
+                            <div className="document-icon">
+                              <FaFileAlt size={20} />
+                            </div>
+                            <div className="document-details">
+                              <h4 className="document-name">{document.name}</h4>
+                              <p className="document-meta">
+                                {document.date} • {document.size} • {document.type}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="document-actions">
+                            <span className={`status-badge ${document.status.toLowerCase()}`}>{document.status}</span>
+                            <button className="action-btn view" onClick={() => handleViewDocument(document)}>
+                              <FaEye size={16} />
+                            </button>
+                            <button className="action-btn download" onClick={() => handleDownloadDocument(document)}>
+                              <FaDownload size={16} />
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="no-documents">
+                        <p>No documents found in this category</p>
+                        <p>Upload your first document to get started</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Right Sidebar - Two Panels */}
+                <div className="right-sidebar">
+                  {/* Document-Based Insights Panel */}
+                  <div className="insights-panel">
+                    <div className="panel-header">
+                      <FaChartBar size={18} />
+                      <h3>Document-Based Insights</h3>
+                    </div>
+                    <div className="insights-content">
+                      {insights.map((insight, index) => (
+                        <div key={index} className="insight-item">
+                          <div className="insight-info">
+                            <h4 className="insight-title">{insight.title}</h4>
+                            <p className="insight-description">{insight.description}</p>
+                          </div>
+                          <span className="insight-source">{insight.source}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Document-Based Deadlines Panel */}
+                  <div className="deadlines-panel">
+                    <div className="panel-header">
+                      <FaCalendar size={18} />
+                      <h3>Document-Based Deadlines</h3>
+                    </div>
+                    <div className="deadlines-content">
+                      {deadlines.length > 0 ? (
+                        deadlines.map((deadline, index) => (
+                          <div key={index} className="deadline-item">
+                            <div className="deadline-header">
+                              <div className="deadline-icon">
+                                {getPriorityIcon(deadline.priority)}
+                              </div>
+                              <div className="deadline-info">
+                                <h4 className="deadline-title">{deadline.title}</h4>
+                                <p className="deadline-due">Due {deadline.dueDate} ({deadline.daysRemaining} days)</p>
+                                <p className="deadline-source">Source: {deadline.source}</p>
+                              </div>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="no-deadlines">
+                          <p>No upcoming deadlines</p>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>

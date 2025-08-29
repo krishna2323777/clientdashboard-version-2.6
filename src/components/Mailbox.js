@@ -2546,7 +2546,8 @@ Note: This payment plan request is being submitted in accordance with the guidel
       height: '100vh',
       overflow: 'hidden',
       display: 'flex',
-      flexDirection: 'column'
+      flexDirection: 'column',
+      background: '#220938'
     }}>
       {/* Add spinner CSS */}
       <style>{`
@@ -2563,163 +2564,18 @@ Note: This payment plan request is being submitted in accordance with the guidel
           100% { transform: rotate(360deg); }
         }
       `}</style>
-      <div style={{ padding: '1rem', flexShrink: 0 }}>
-      <h1>Inbox</h1>
-      <p>Manage your physical and digital mail</p>
-        
-              {/* Header Navigation Bar */}
-      {/* Success Message */}
-      {successMessage && (
-        <div style={{
-          background: 'rgba(76, 175, 80, 0.2)',
-          color: '#4CAF50',
-          border: '1px solid rgba(76, 175, 80, 0.3)',
-          padding: '0.75rem 1rem',
-          borderRadius: '8px',
-          marginBottom: '1rem',
-          textAlign: 'center',
-          fontWeight: '500'
-        }}>
-          ✅ {successMessage}
-      </div>
-      )}
 
-      <div className="mailbox-header-nav">
-        {/* Left Section - Navigation Tabs */}
-        <div className="nav-tabs">
-            <button 
-            className={activeTab === 'all-documents' ? 'active' : ''} 
-            onClick={() => setActiveTab('all-documents')}
-          >
-            All Documents
-          </button>
-          <button 
-            className={activeTab === 'incoming' ? 'active' : ''} 
-            onClick={() => setActiveTab('incoming')}
-              style={{
-              background: 'transparent',
-                color: 'white',
-                border: 'none',
-              padding: '0.6rem 1rem',
-              fontSize: '0.9rem',
-                cursor: 'pointer',
-              transition: 'all 0.2s ease'
-            }}
-          >
-            Inbox
-          </button>
-          <button 
-            className={activeTab === 'outgoing-email' ? 'active' : ''} 
-            onClick={() => setActiveTab('outgoing-email')}
-            style={{
-              background: activeTab === 'outgoing-email' ? 'rgba(30, 20, 60, 0.8)' : 'transparent',
-              color: 'white',
-              border: 'none',
-              padding: '0.6rem 1rem',
-              fontSize: '0.9rem',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              opacity: activeTab === 'outgoing-email' ? '1' : '0.8'
-            }}
-          >
-            Outbox
-          </button>
-          <button 
-            className={activeTab === 'shipment' ? 'active' : ''} 
-            onClick={() => setActiveTab('shipment')}
-            style={{
-              background: activeTab === 'shipment' ? 'rgba(30, 20, 60, 0.8)' : 'transparent',
-              color: 'white',
-              border: 'none',
-              padding: '0.6rem 1rem',
-              fontSize: '0.9rem',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              opacity: activeTab === 'shipment' ? '1' : '0.8'
-            }}
-          >
-            Create Response
-          </button>
-          <button 
-            className={activeTab === 'shipments' ? 'active' : ''} 
-            onClick={() => setActiveTab('shipments')}
-            style={{
-              background: activeTab === 'shipments' ? 'rgba(30, 20, 60, 0.8)' : 'transparent',
-              color: 'white',
-              border: 'none',
-              padding: '0.6rem 1rem',
-              fontSize: '0.9rem',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              opacity: activeTab === 'shipments' ? '1' : '0.8'
-            }}
-          >
-            Shipments
-          </button>
-          
-        
-         
-        
-          <button 
-            className={activeTab === 'services' ? 'active' : ''} 
-            onClick={() => setActiveTab('services')}
-            style={{
-              background: activeTab === 'services' ? 'rgba(30, 20, 60, 0.8)' : 'transparent',
-              color: 'white',
-              border: 'none',
-              padding: '0.6rem 1rem',
-              fontSize: '0.9rem',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              opacity: activeTab === 'services' ? '1' : '0.8'
-            }}
-          >
-            Mailbox Services
-          </button>
-          
-                
-          
-          <button 
-            className={activeTab === 'settings' ? 'active' : ''} 
-            onClick={() => setActiveTab('settings')}
-            style={{
-              background: activeTab === 'settings' ? 'rgba(30, 20, 60, 0.8)' : 'transparent',
-              color: 'white',
-              border: 'none',
-              padding: '0.6rem 1rem',
-              fontSize: '0.9rem',
-                cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              opacity: activeTab === 'settings' ? '1' : '0.8'
-              }}
-            >
-            Settings
-            </button>
-          </div>
-
-        {/* Right Section - Action Buttons */}
-        <div className="action-buttons">
-          <button onClick={() => setActiveTab('shipment')}>
-            Upload
-          </button>
-          <button onClick={() => setActiveTab('services')}>
-            Create Channel
-          </button>
-            </div>
-      </div>
-      </div>
-
-      {/* Main Content Area with Two-Column Layout */}
+      {/* Main Content Area with Header Integrated */}
       <div style={{ 
         display: 'grid', 
-        gridTemplateColumns: '300px 1fr', 
-        gap: '2rem',
+        gridTemplateColumns: '250px 1fr', 
+        gap: '1rem',
         flex: 1,
         overflow: 'hidden',
-        padding: '0 1rem 1rem 1rem'
+        padding: '1rem'
       }}>
-        {/* Left Column - Channels Section */}
-        <div className="mailbox-channels" style={{
+        {/* Left Column - Navigation Tabs */}
+        <div className="mailbox-nav-sidebar" style={{
           background: 'rgba(30, 20, 60, 0.5)',
           borderRadius: '16px',
           padding: '1.5rem',
@@ -2735,355 +2591,463 @@ Note: This payment plan request is being submitted in accordance with the guidel
             fontWeight: 'bold',
             textTransform: 'uppercase'
           }}>
+            Mail Management
+          </h3>
+          
+          {/* Navigation Tabs */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+
+            <button 
+              className={activeTab === 'incoming' ? 'active' : ''} 
+              onClick={() => setActiveTab('incoming')}
+              style={{
+                background: activeTab === 'incoming' ? 'rgba(60, 40, 100, 0.8)' : 'transparent',
+                color: 'white',
+                border: '1px solid rgba(60, 40, 100, 0.3)',
+                padding: '0.8rem 1rem',
+                fontSize: '0.9rem',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                borderRadius: '8px',
+                textAlign: 'left',
+                width: '100%',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}
+            >
+              <span>📥 Inbox</span>
+              <span style={{ background: 'rgba(60, 40, 100, 0.8)', padding: '0.2rem 0.5rem', borderRadius: '4px', fontSize: '0.8rem' }}>
+                {incomingMail.filter(mail => !mail.read).length}
+              </span>
+            </button>
+            <button 
+              className={activeTab === 'outgoing-email' ? 'active' : ''} 
+              onClick={() => setActiveTab('outgoing-email')}
+              style={{
+                background: activeTab === 'outgoing-email' ? 'rgba(60, 40, 100, 0.8)' : 'transparent',
+                color: 'white',
+                border: '1px solid rgba(60, 40, 100, 0.3)',
+                padding: '0.8rem 1rem',
+                fontSize: '0.9rem',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                borderRadius: '8px',
+                textAlign: 'left',
+                width: '100%',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}
+            >
+              <span>📤 Outbox</span>
+              <span style={{ background: 'rgba(60, 40, 100, 0.8)', padding: '0.2rem 0.5rem', borderRadius: '4px', fontSize: '0.8rem' }}>
+                {outgoingEmails.length}
+              </span>
+            </button>
+            <button 
+              className={activeTab === 'shipment' ? 'active' : ''} 
+              onClick={() => setActiveTab('shipment')}
+              style={{
+                background: activeTab === 'shipment' ? 'rgba(60, 40, 100, 0.8)' : 'transparent',
+                color: 'white',
+                border: '1px solid rgba(60, 40, 100, 0.3)',
+                padding: '0.8rem 1rem',
+                fontSize: '0.9rem',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                borderRadius: '8px',
+                textAlign: 'left',
+                width: '100%',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}
+            >
+              <span>📝 Create Response</span>
+            </button>
+            <button 
+              className={activeTab === 'shipments' ? 'active' : ''} 
+              onClick={() => setActiveTab('shipments')}
+              style={{
+                background: activeTab === 'shipments' ? 'rgba(60, 40, 100, 0.8)' : 'transparent',
+                color: 'white',
+                border: '1px solid rgba(60, 40, 100, 0.3)',
+                padding: '0.8rem 1rem',
+                fontSize: '0.9rem',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                borderRadius: '8px',
+                textAlign: 'left',
+                width: '100%',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}
+            >
+              <span>📦 Shipments</span>
+            </button>
+            <button 
+              className={activeTab === 'services' ? 'active' : ''} 
+              onClick={() => setActiveTab('services')}
+              style={{
+                background: activeTab === 'services' ? 'rgba(60, 40, 100, 0.8)' : 'transparent',
+                color: 'white',
+                border: '1px solid rgba(60, 40, 100, 0.3)',
+                padding: '0.8rem 1rem',
+                fontSize: '0.9rem',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                borderRadius: '8px',
+                textAlign: 'left',
+                width: '100%',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}
+            >
+              <span>📧 Mailbox Services</span>
+            </button>
+            <button 
+              className={activeTab === 'settings' ? 'active' : ''} 
+              onClick={() => setActiveTab('settings')}
+              style={{
+                background: activeTab === 'settings' ? 'rgba(60, 40, 100, 0.8)' : 'transparent',
+                color: 'white',
+                border: '1px solid rgba(60, 40, 100, 0.3)',
+                padding: '0.8rem 1rem',
+                fontSize: '0.9rem',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                borderRadius: '8px',
+                textAlign: 'left',
+                width: '100%',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}
+            >
+              <span>⚙️ Settings</span>
+            </button>
+          </div>
+          </div>
+
+        
+
+        {/* Right Column - Main Content with Integrated Header */}
+        <div className="mailbox-main-content" style={{
+          overflow: 'auto',
+          maxHeight: '100%',
+          paddingRight: '0.5rem'
+        }}>
+          {/* Success Message */}
+          {successMessage && (
+            <div style={{
+              background: 'rgba(76, 175, 80, 0.2)',
+              color: '#4CAF50',
+              border: '1px solid rgba(76, 175, 80, 0.3)',
+              padding: '0.75rem 1rem',
+              borderRadius: '8px',
+              marginBottom: '1rem',
+              textAlign: 'center',
+              fontWeight: '500'
+            }}>
+              ✅ {successMessage}
+            </div>
+          )}
+
+
+
+          {/* Integrated Header Section */}
+          <div style={{
+            background: 'rgba(30, 20, 60, 0.8)',
+            borderRadius: '16px',
+            padding: '2rem',
+            marginBottom: '2rem',
+            border: '1px solid rgba(60, 40, 100, 0.3)',
+            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.3)'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <div style={{ fontSize: '2rem', color: '#6b46c1' }}>📧</div>
+                <div>
+                  <h1 style={{ margin: '0 0 0.5rem 0', fontSize: '1.8rem', fontWeight: 'bold', color: '#ffffff' }}>
+                    Inbox
+                  </h1>
+                  <p style={{ margin: '0', color: '#bfc9da', fontSize: '1rem' }}>
+                    Manage your correspondence and tasks for
+                  </p>
+                </div>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                {!userProfile ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#bfc9da' }}>
+                    <div className="spinner" style={{ width: '16px', height: '16px' }}></div>
+                    <span>Loading company info...</span>
+                  </div>
+                ) : (
+                  <>
+                    <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.2rem', fontWeight: 'bold', color: '#ffffff' }}>
+                      {userProfile?.company_name || userProfile?.business_name || userProfile?.name || 'Company Name'}
+                    </h3>
+                    <p style={{ margin: '0', color: '#bfc9da', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      📍 {userProfile?.registered_address || userProfile?.address || userProfile?.street_address || 'Address not available'}
+                    </p>
+                    {userProfile?.city && userProfile?.postal_code && (
+                      <p style={{ margin: '0.2rem 0 0 0', color: '#bfc9da', fontSize: '0.8rem', textAlign: 'right' }}>
+                        {userProfile.city}, {userProfile.postal_code}
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+            
+
+          </div>
+
+          {/* Search and Filter Bar */}
+          <div style={{
+            background: 'rgba(30, 20, 60, 0.8)',
+            borderRadius: '12px',
+            padding: '1rem',
+            marginBottom: '1.5rem',
+            border: '1px solid rgba(60, 40, 100, 0.3)',
+            display: 'flex',
+            gap: '1rem',
+            alignItems: 'center'
+          }}>
+            <div style={{ flex: 1, position: 'relative' }}>
+              <input
+                type="text"
+                placeholder="Search messages and documents..."
+                style={{
+                  width: '100%',
+                  padding: '0.75rem 1rem 0.75rem 2.5rem',
+                  border: '1px solid rgba(60, 40, 100, 0.5)',
+                  borderRadius: '8px',
+              fontSize: '0.9rem',
+                  outline: 'none',
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  color: '#ffffff'
+                }}
+              />
+              <span style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }}>
+                🔍
+              </span>
+            </div>
+            <select style={{
+              padding: '0.75rem 1rem',
+              border: '1px solid rgba(60, 40, 100, 0.5)',
+              borderRadius: '8px',
+              fontSize: '0.9rem',
+              background: 'rgba(255, 255, 255, 0.1)',
+              color: '#ffffff',
+              cursor: 'pointer'
+            }}>
+              <option>View by: Threads</option>
+              <option>View by: Date</option>
+              <option>View by: Type</option>
+            </select>
+            <button style={{
+              background: 'transparent',
+              border: '1px solid rgba(60, 40, 100, 0.5)',
+              padding: '0.75rem',
+              borderRadius: '8px',
+              cursor: 'pointer',
+              color: '#ffffff'
+            }}>
+              🔧
+            </button>
+        </div>
+
+          {/* Channels Section */}
+          <div style={{
+            background: 'rgba(30, 20, 60, 0.8)',
+          borderRadius: '16px',
+          padding: '1.5rem',
+            marginBottom: '2rem',
+            border: '1px solid rgba(60, 40, 100, 0.3)'
+        }}>
+          <h3 style={{ 
+            color: '#fff', 
+            margin: '0 0 1.5rem 0', 
+            fontSize: '1.2rem', 
+            fontWeight: 'bold',
+            textTransform: 'uppercase'
+          }}>
             CHANNELS
           </h3>
           
           {/* Channel List */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {/* VAT Return Channel */}
-            <button 
-              onClick={() => setActiveTab('vat-return')}
-              style={{ 
-                display: 'flex', 
-                justifyContent: 'space-between', 
-                alignItems: 'center',
-                padding: '0.8rem',
-                background: activeTab === 'vat-return' ? 'rgba(60, 40, 100, 0.8)' : 'transparent',
-                border: activeTab === 'vat-return' ? '1px solid rgba(147, 51, 234, 0.3)' : 'none',
-                borderRadius: activeTab === 'vat-return' ? '12px' : '0',
-                color: '#fff',
-                fontSize: '0.9rem',
-                cursor: 'pointer',
-                width: '100%',
-                textAlign: 'left',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              <span>VAT Return</span>
-            </button>
+            <div style={{
+              background: 'rgba(30, 20, 60, 0.8)',
+              borderRadius: '12px',
+              padding: '1.5rem',
+              border: '1px solid rgba(60, 40, 100, 0.3)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease'
+            }} onClick={() => setActiveTab('vat-return')}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <div style={{ fontSize: '1.5rem', color: '#6b46c1' }}>📊</div>
+                <div>
+                  <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.1rem', fontWeight: 'bold', color: '#ffffff' }}>
+                    VAT Return
+                  </h3>
+                  <div style={{ fontSize: '0.9rem', color: '#bfc9da' }}>
+                    Manage VAT returns and submissions
+                  </div>
+                </div>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '0.9rem', color: '#6b46c1', cursor: 'pointer' }}>View ▼</div>
+              </div>
+            </div>
 
             {/* Corporate Tax Channel */}
-            <button 
-              onClick={() => setActiveTab('corporate-tax')}
-              style={{ 
-                display: 'flex', 
-                justifyContent: 'space-between', 
-                alignItems: 'center',
-                padding: '0.8rem',
-                background: activeTab === 'corporate-tax' ? 'rgba(60, 40, 100, 0.8)' : 'rgba(255, 255, 255, 0.05)',
-                border: activeTab === 'corporate-tax' ? '1px solid rgba(147, 51, 234, 0.3)' : '1px solid rgba(255, 255, 255, 0.1)',
-                        borderRadius: '12px', 
-                color: '#fff',
-                fontSize: '0.9rem',
-                cursor: 'pointer',
-                width: '100%',
-                textAlign: 'left',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              <span>Corporate Tax</span>
-            </button>
-
-
+            <div style={{
+              background: 'rgba(30, 20, 60, 0.8)',
+              borderRadius: '12px',
+              padding: '1.5rem',
+              border: '1px solid rgba(60, 40, 100, 0.3)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease'
+            }} onClick={() => setActiveTab('corporate-tax')}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <div style={{ fontSize: '1.5rem', color: '#6b46c1' }}>🏢</div>
+                <div>
+                  <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.1rem', fontWeight: 'bold', color: '#ffffff' }}>
+                    Corporate Tax
+                  </h3>
+                  <div style={{ fontSize: '0.9rem', color: '#bfc9da' }}>
+                    Handle corporate tax matters
+                  </div>
+                </div>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '0.9rem', color: '#6b46c1', cursor: 'pointer' }}>View ▼</div>
+              </div>
+            </div>
 
             {/* Branch Registration Channel */}
-            <button 
-              onClick={() => setActiveTab('statutory-documents')}
-              style={{ 
-                display: 'flex', 
-                justifyContent: 'space-between', 
-                alignItems: 'center',
-                padding: '0.8rem',
-                background: activeTab === 'statutory-documents' ? 'rgba(60, 40, 100, 0.8)' : 'rgba(255, 255, 255, 0.05)',
-                border: activeTab === 'statutory-documents' ? '1px solid rgba(147, 51, 234, 0.3)' : '1px solid rgba(255, 255, 255, 0.1)',
-                borderRadius: '12px',
-                color: '#fff',
-                fontSize: '0.9rem',
-                cursor: 'pointer',
-                width: '100%',
-                textAlign: 'left',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              <span>Branch Registration - DE</span>
-            </button>
+            <div style={{
+              background: 'rgba(30, 20, 60, 0.8)',
+              borderRadius: '12px',
+              padding: '1.5rem',
+              border: '1px solid rgba(60, 40, 100, 0.3)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease'
+            }} onClick={() => setActiveTab('statutory-documents')}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <div style={{ fontSize: '1.5rem', color: '#6b46c1' }}>🏛️</div>
+                <div>
+                  <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.1rem', fontWeight: 'bold', color: '#ffffff' }}>
+                    Branch Registration - DE
+                  </h3>
+                  <div style={{ fontSize: '0.9rem', color: '#bfc9da' }}>
+                    German branch registration process
+                  </div>
+                </div>
+                </div>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '0.9rem', color: '#6b46c1', cursor: 'pointer' }}>View ▼</div>
+              </div>
+            </div>
 
-            {/* Mailbox Services Channel */}
-            <button 
-              onClick={() => setActiveTab('services')}
-              style={{ 
-                display: 'flex', 
-                justifyContent: 'space-between', 
-                alignItems: 'center',
-                padding: '0.8rem',
-                background: activeTab === 'services' ? 'rgba(60, 40, 100, 0.8)' : 'rgba(255, 255, 255, 0.05)',
-                border: activeTab === 'services' ? '1px solid rgba(147, 51, 234, 0.3)' : '1px solid rgba(255, 255, 255, 0.1)',
-                borderRadius: '12px',
-                color: '#fff',
-                fontSize: '0.9rem',
-                cursor: 'pointer',
-                width: '100%',
-                textAlign: 'left',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              <span>Mailbox Services</span>
-            </button>
+            {/* Create Channel Button */}
+            <div style={{
+              background: 'transparent',
+              borderRadius: '12px',
+              padding: '1.5rem',
+              border: '2px dashed rgba(255, 255, 255, 0.3)',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease'
+            }} onClick={() => setShowCreateChannelModal(true)}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#bfc9da' }}>
+                <span style={{ fontSize: '1.2rem' }}>➕</span>
+                <span>Create New Channel</span>
+              </div>
+            </div>
+          </div>
 
             {/* Dynamic User-Created Channels */}
             {channels.length > 0 && (
-              <div style={{ marginTop: '1rem' }}>
-                <h4 style={{ color: '#b8b8ff', fontSize: '0.8rem', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              <div style={{ marginTop: '2rem' }}>
+                <h4 style={{ color: '#b8b8ff', fontSize: '0.9rem', marginBottom: '1rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                   Custom Channels
                 </h4>
                 
-                {/* Loading State */}
-                {loadingChannels && (
-                  <div style={{ 
-                    textAlign: 'center', 
-                    padding: '0.5rem',
-                    color: '#b8b8ff',
-                    fontSize: '0.8rem'
-                  }}>
-                    Loading channels...
-                  </div>
-                )}
-
-                {/* Dynamic Channels from Database */}
-                {!loadingChannels && channels.map((channel) => (
-                  <button 
-                    key={channel.id}
-                    onClick={() => setActiveTab(`channel-${channel.id}`)}
-                    style={{ 
-                      display: 'flex', 
-                      justifyContent: 'space-between', 
-                      alignItems: 'center',
-                      padding: '0.8rem',
-                      background: activeTab === `channel-${channel.id}` ? 'rgba(60, 40, 100, 0.8)' : 'rgba(255, 255, 255, 0.05)',
-                      border: activeTab === `channel-${channel.id}` ? '1px solid rgba(147, 51, 234, 0.3)' : '1px solid rgba(255, 255, 255, 0.1)',
-                      borderRadius: '12px',
-                      color: '#fff',
-                      fontSize: '0.9rem',
-                      cursor: 'pointer',
-                      width: '100%',
-                      textAlign: 'left',
-                      transition: 'all 0.2s ease',
-                      marginBottom: '0.5rem'
-                    }}
-                  >
-                    <span>{channel.title}</span>
-                    {channel.due_date && (
-                      <span style={{ 
-                        background: '#FF4B7E', 
-                        color: 'white', 
-                        padding: '0.3rem 0.6rem', 
-                        borderRadius: '8px', 
-                        fontSize: '0.75rem',
-                        fontWeight: '500'
-                      }}>
-                        {new Date(channel.due_date).toLocaleDateString()}
-                      </span>
-                    )}
-                  </button>
-                ))}
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  {channels.map((channel) => (
+                    <div 
+                      key={channel.id}
+                      onClick={() => setActiveTab(`channel-${channel.id}`)}
+                      style={{ 
+                        background: activeTab === `channel-${channel.id}` ? 'rgba(60, 40, 100, 0.8)' : 'rgba(30, 20, 60, 0.8)',
+                        borderRadius: '12px',
+                        padding: '1.5rem',
+                        border: activeTab === `channel-${channel.id}` ? '1px solid rgba(147, 51, 234, 0.3)' : '1px solid rgba(60, 40, 100, 0.3)',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease'
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                        <div style={{ fontSize: '1.5rem', color: '#6b46c1' }}>📁</div>
+                        <div>
+                          <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.1rem', fontWeight: 'bold', color: '#ffffff' }}>
+                            {channel.title}
+                          </h3>
+                          <div style={{ fontSize: '0.9rem', color: '#bfc9da' }}>
+                            Custom Channel
+                          </div>
+                        </div>
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        {channel.due_date && (
+                          <div style={{ 
+                            background: '#FF4B7E', 
+                            color: 'white', 
+                            padding: '0.3rem 0.6rem', 
+                            borderRadius: '6px', 
+                            fontSize: '0.75rem',
+                            fontWeight: '500',
+                            marginBottom: '0.5rem'
+                          }}>
+                            Due: {new Date(channel.due_date).toLocaleDateString()}
+                          </div>
+                        )}
+                        <div style={{ fontSize: '0.9rem', color: '#6b46c1', cursor: 'pointer' }}>View ▼</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
-
-            {/* No Custom Channels Message */}
-            {!loadingChannels && channels.length === 0 && (
-              <div style={{ 
-                textAlign: 'center', 
-                padding: '0.5rem',
-                color: '#b8b8ff',
-                fontSize: '0.8rem',
-                background: 'rgba(255, 255, 255, 0.05)',
-                borderRadius: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                marginTop: '1rem'
-              }}>
-                No custom channels yet
-              </div>
-            )}
-
-            {/* Create Task Button */}
-            <button 
-              onClick={() => navigate('/calendar?action=create-task&subject=Channel Task&priority=medium&source=mailbox&type=channel-management')}
-              style={{
-                background: 'rgba(255, 75, 126, 0.2)',
-                color: '#FF4B7E',
-                border: '1px solid rgba(255, 75, 126, 0.3)',
-                padding: '0.8rem',
-                fontSize: '0.9rem',
-                cursor: 'pointer',
-                textAlign: 'center',
-                marginTop: '1rem',
-                borderRadius: '8px',
-                width: '100%',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              📋 Create Task
-            </button>
-
-            {/* Create Channel Button */}
-            <button 
-              onClick={() => setShowCreateChannelModal(true)}
-              style={{
-                background: 'transparent',
-                color: '#fff',
-                border: 'none',
-                padding: '0.8rem 0',
-                fontSize: '0.9rem',
-                cursor: 'pointer',
-                textAlign: 'left',
-                marginTop: '1rem',
-                borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-                paddingTop: '1rem',
-                width: '100%'
-              }}
-            >
-              + Create Channel
-            </button>
-          </div>
             </div>
 
-        {/* Right Column - Main Content */}
-        <div className="mailbox-main-content" style={{
-          overflow: 'auto',
-          maxHeight: '100%',
-          paddingRight: '0.5rem'
-        }}>
+          {/* Sample Documents List */}
+         
           {/* Legacy Tab Buttons - Keep for backward compatibility */}
          
           
-          {/* All Documents Tab - Shows overview of all document types */}
-          {activeTab === 'all-documents' && (
-        <div className="all-documents-tab" style={{ marginTop: '2rem' }}>
-          <h2>All Documents</h2>
-          <p style={{ color: '#b8b8ff', marginBottom: '2rem' }}>
-            Overview of all your documents across different categories
-          </p>
-          
-          {/* Document Statistics Cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
-            <div style={{ 
-              background: 'rgba(30, 20, 60, 0.5)', 
-              padding: '1.5rem', 
-              borderRadius: '16px', 
-              border: '1px solid rgba(60, 40, 100, 0.3)',
-              textAlign: 'center'
-            }}>
-              <h3 style={{ margin: '0 0 0.5rem 0', color: '#4CAF50' }}>📄 Total Documents</h3>
-              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: 'white' }}>
-                {incomingMail.length + outgoingEmails.length}
-              </div>
-            </div>
-            
-            <div style={{ 
-              background: 'rgba(30, 20, 60, 0.5)', 
-              padding: '1.5rem', 
-              borderRadius: '16px', 
-              border: '1px solid rgba(60, 40, 100, 0.3)',
-              textAlign: 'center'
-            }}>
-              <h3 style={{ margin: '0 0 0.5rem 0', color: '#FF4B7E' }}>📥 Incoming Mail</h3>
-              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: 'white' }}>
-                {incomingMail.length}
-              </div>
-            </div>
-            
-            <div style={{ 
-              background: 'rgba(30, 20, 60, 0.5)', 
-              padding: '1.5rem', 
-              borderRadius: '16px', 
-              border: '1px solid rgba(60, 40, 100, 0.3)',
-              textAlign: 'center'
-            }}>
-              <h3 style={{ margin: '0 0 0.5rem 0', color: '#FF8800' }}>📤 Outgoing Documents</h3>
-              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: 'white' }}>
-                {outgoingEmails.length}
-              </div>
-            </div>
-            
-            <div style={{ 
-              background: 'rgba(30, 20, 60, 0.5)', 
-              padding: '1.5rem', 
-              borderRadius: '16px', 
-              border: '1px solid rgba(60, 40, 100, 0.3)',
-              textAlign: 'center'
-            }}>
-              <h3 style={{ margin: '0 0 0.5rem 0', color: '#4CAF50' }}>🚚 Shipments</h3>
-              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: 'white' }}>
-                {shipments.length}
-              </div>
-            </div>
-          </div>
 
-          {/* Quick Access Buttons */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
-            <button 
-              onClick={() => setActiveTab('incoming')}
-              style={{
-                background: 'rgba(60, 40, 100, 0.7)',
-                        color: 'white', 
-                border: 'none',
-                padding: '1rem',
-                        borderRadius: '12px', 
-                cursor: 'pointer',
-                fontSize: '1rem',
-                fontWeight: '500'
-              }}
-            >
-              📥 View Incoming Mail
-            </button>
-            <button 
-              onClick={() => setActiveTab('outgoing-email')}
-              style={{
-                background: 'rgba(60, 40, 100, 0.7)',
-                        color: 'white', 
-                border: 'none',
-                padding: '1rem',
-                        borderRadius: '12px', 
-                cursor: 'pointer',
-                fontSize: '1rem',
-                fontWeight: '500'
-              }}
-            >
-              📤 View Outgoing Documents
-            </button>
-            <button 
-              onClick={() => setActiveTab('corporate-analysis')}
-              style={{
-                background: 'rgba(60, 40, 100, 0.7)',
-                color: 'white',
-                border: 'none',
-                padding: '1rem',
-                borderRadius: '12px',
-                cursor: 'pointer',
-                fontSize: '1rem',
-                fontWeight: '500'
-              }}
-            >
-              📊 View Corporate Analysis
-            </button>
-            <button 
-              onClick={() => setActiveTab('shipments')}
-              style={{
-                background: 'rgba(60, 40, 100, 0.7)',
-                color: 'white',
-                border: 'none',
-                padding: '1rem',
-                borderRadius: '12px',
-                cursor: 'pointer',
-                fontSize: '1rem',
-                fontWeight: '500'
-              }}
-            >
-              🚚 View Shipments
-            </button>
-          </div>
-            </div>
-      )}
 
       {activeTab === 'incoming' && (
         <>
@@ -4331,13 +4295,13 @@ Note: This payment plan request is being submitted in accordance with the guidel
                   <div style={{flexGrow: 1}}>
                     <h4 style={{marginTop: 0, marginBottom: 0, marginRight: '1rem', display: 'inline-block'}}>{shipmentType}</h4>
                   </div>
-                                      <div style={{display: 'flex', gap: '0.5rem'}}>
+                  <div style={{display: 'flex', gap: '0.5rem'}}>
                       {/* Template Preview and Copy buttons for letter types */}
                       {(shipmentType === 'Objection Letter' || shipmentType === 'Extension Letter' || shipmentType === 'Payment Plan Request Letter') && (
                         <>
                           {/* Template Preview Button */}
-                          <button 
-                            onClick={(e) => {
+                    <button 
+                       onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
                               setShowTemplatePreview(!showTemplatePreview);
@@ -4363,33 +4327,33 @@ Note: This payment plan request is being submitted in accordance with the guidel
                           {/* Copy Template Button */}
                           <button 
                             onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              console.log('Copy button clicked - preventing any form submission');
-                              
-                              if (shipmentType === 'Objection Letter') {
-                                copyObjectionLetterTemplateOnly();
-                              } else if (shipmentType === 'Extension Letter') {
-                                copyExtensionLetterTemplateOnly();
-                              } else if (shipmentType === 'Payment Plan Request Letter') {
-                                copyPaymentPlanRequestLetterTemplateOnly();
-                              }
-                            }}
+                         e.preventDefault();
+                         e.stopPropagation();
+                         console.log('Copy button clicked - preventing any form submission');
+                         
+                         if (shipmentType === 'Objection Letter') {
+                           copyObjectionLetterTemplateOnly();
+                         } else if (shipmentType === 'Extension Letter') {
+                           copyExtensionLetterTemplateOnly();
+                         } else if (shipmentType === 'Payment Plan Request Letter') {
+                           copyPaymentPlanRequestLetterTemplateOnly();
+                         }
+                       }}
                             type="button"
-                            style={{
-                              padding: '0.5rem 0.8rem', 
-                              borderRadius: '8px', 
-                              border: 'none', 
-                              cursor: 'pointer',
+                       style={{
+                         padding: '0.5rem 0.8rem', 
+                         borderRadius: '8px', 
+                         border: 'none', 
+                         cursor: 'pointer',
                               background: '#10b981',
-                              color: 'white',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '0.3rem'
-                            }}
+                         color: 'white',
+                         display: 'flex',
+                         alignItems: 'center',
+                         gap: '0.3rem'
+                       }}
                             title="Copy Template to Clipboard"
-                          >
-                            📋 Copy Template
+                    >
+                          📋 Copy Template
                           </button>
                         </>
                       )}
@@ -4417,7 +4381,7 @@ Note: This payment plan request is being submitted in accordance with the guidel
                           title="Download Document Template"
                         >
                           <MdOutlineDownload /> Download
-                        </button>
+                    </button>
                       )}
                     {/* Upload button for all letter types */}
                     <button 

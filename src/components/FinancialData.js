@@ -104,7 +104,7 @@ const FinancialData = () => {
         <div className="metric-card cash-balance">
           <div className="metric-content">
             <div className="metric-icon">
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
               </svg>
             </div>
@@ -118,7 +118,7 @@ const FinancialData = () => {
         <div className="metric-card revenue">
           <div className="metric-content">
             <div className="metric-icon">
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
               </svg>
             </div>
@@ -132,7 +132,7 @@ const FinancialData = () => {
         <div className="metric-card expenses">
           <div className="metric-content">
             <div className="metric-icon">
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
               </svg>
             </div>
@@ -146,7 +146,7 @@ const FinancialData = () => {
         <div className="metric-card net-burn">
           <div className="metric-content">
             <div className="metric-icon">
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
               </svg>
             </div>
@@ -215,7 +215,7 @@ const FinancialData = () => {
           {/* Documents AI Header */}
           <div className="ai-header">
             <div className="ai-header-content">
-              <svg className="ai-header-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="ai-header-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
               </svg>
               <span className="ai-header-text">AI-Powered Document Analysis</span>
@@ -226,7 +226,7 @@ const FinancialData = () => {
           <div className="ai-card">
             <div className="ai-card-header">
               <div className="ai-card-icon">
-                <svg fill="currentColor" viewBox="0 0 24 24">
+                <svg fill="currentColor" viewBox="0 0 24 24" width="20" height="20">
                   <rect x="6" y="6" width="12" height="12" rx="2" fill="white"/>
                   <circle cx="9" cy="9" r="1" fill="purple"/>
                   <circle cx="15" cy="9" r="1" fill="purple"/>
@@ -255,14 +255,14 @@ const FinancialData = () => {
             {/* Import from Base Company Panel */}
             <div className="upload-panel">
               <div className="import-panel">
-                <svg className="import-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="import-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
                 <p className="import-text">
                   Load documents from your base company system
                 </p>
                 <button className="import-btn">
-                  <svg className="import-btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="import-btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                   </svg>
                   <span>Import Documents</span>

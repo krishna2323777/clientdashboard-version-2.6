@@ -14,6 +14,8 @@ import Form13 from './components/Form13';
 import Form11 from './components/Form11';
 import FormSelection from './components/FormSelection';
 import TaxPageWithTasks from './components/TaxPageWithTasks';
+import Business from './components/BusinessHub';
+
 import Tax from './components/Tax';
 import VATanalysis from './components/VATanalysis';
 import AIDocumentAnalyzer from './pages/AIDocumentAnalyzer';
@@ -52,6 +54,8 @@ import CorporateIncomeTax from './components/CorporateIncomeTax';
 import Invoices from './components/Invoices';
 import BranchRegistrationRequirements from './components/BranchRegistrationRequirements';
 import VatRequirement from './components/VatRequirement';
+import CompanyImport from './components/CompanyImport';
+import DocumentUploadModal from './components/DocumentUploadModal';
 
 function App() { 
   
@@ -78,7 +82,8 @@ function App() {
                   <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/financial-hub" element={<FinancialHub />} />
                   <Route path="/corporate-hub" element={<CorporateHub />} />
-            
+                  <Route path="/company-import" element={<CompanyImport />} />
+                  <Route path="/business" element={<Business />} />
        
         
                   <Route path="/ebranch" element={<EbranchDashboard />} />
@@ -127,6 +132,7 @@ function App() {
                   <Route path="/target-company/:id" element={<TargetCompanyDetails />} />
                   <Route path="/invoices" element={<Invoices />} />
                   <Route path="/vat-requirement" element={<VatRequirement />} />
+                  <Route path="/upload-documents" element={<DocumentUploadModal />} />
                 </Route>
               </Route>
             </Route>

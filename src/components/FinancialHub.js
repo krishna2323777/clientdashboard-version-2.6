@@ -158,7 +158,9 @@ const FinancialHub = () => {
         'Trial Balance', 
         'Balance Sheet',
         'Profit & Loss Statement',
-        'Cash Flow'
+        'Cash Flow',
+        'VAT Report',
+        'Corporate Tax Report'
       ];
       
       // Fetch ALL financial documents for this user
@@ -221,6 +223,8 @@ const FinancialHub = () => {
           case 'Balance Sheet': return '📈';
           case 'Profit & Loss Statement': return '💰';
           case 'Cash Flow': return '💸';
+          case 'VAT Report': return '🧾';
+          case 'Corporate Tax Report': return '🏢';
           default: return '📄';
         }
       };
@@ -618,47 +622,56 @@ const FinancialHub = () => {
                     </div>
                   ) : (
                     // All Documents List
-                    <div style={{ display: 'grid', gap: '12px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
                       {reportDocuments.map((docType, typeIndex) => (
                         docType.allDocuments && docType.allDocuments.length > 0 && (
-                          <div key={typeIndex}>
+                          <div key={typeIndex} style={{
+                            background: 'rgba(45, 53, 97, 0.6)',
+                            borderRadius: '12px',
+                            padding: '16px',
+                            border: '1px solid rgba(59, 130, 246, 0.2)',
+                            height: 'fit-content'
+                          }}>
                             {/* Document Type Header */}
                             <div style={{
                               display: 'flex',
                               alignItems: 'center',
                               gap: '8px',
-                              marginBottom: '12px',
-                              paddingLeft: '4px'
+                              marginBottom: '16px',
+                              paddingBottom: '12px',
+                              borderBottom: '1px solid rgba(59, 130, 246, 0.2)'
                             }}>
-                              <span style={{ fontSize: '20px' }}>{docType.icon}</span>
-                              <h3 style={{ 
-                                color: '#fff', 
-                                fontSize: '18px', 
-                                fontWeight: '600', 
-                                margin: 0 
-                              }}>
-                                {docType.name}
-                              </h3>
-                              <span style={{
-                                background: '#3B82F6',
-                                color: '#fff',
-                                padding: '2px 8px',
-                                borderRadius: '12px',
-                                fontSize: '12px',
-                                fontWeight: '600'
-                              }}>
-                                {docType.count} file{docType.count > 1 ? 's' : ''}
-                              </span>
+                              <span style={{ fontSize: '24px' }}>{docType.icon}</span>
+                              <div style={{ flex: 1 }}>
+                                <h3 style={{ 
+                                  color: '#fff', 
+                                  fontSize: '16px', 
+                                  fontWeight: '600', 
+                                  margin: '0 0 4px 0' 
+                                }}>
+                                  {docType.name}
+                                </h3>
+                                <span style={{
+                                  background: '#3B82F6',
+                                  color: '#fff',
+                                  padding: '2px 8px',
+                                  borderRadius: '12px',
+                                  fontSize: '11px',
+                                  fontWeight: '600'
+                                }}>
+                                  {docType.count} file{docType.count > 1 ? 's' : ''}
+                                </span>
+                              </div>
                             </div>
 
                             {/* Documents in this category */}
-                            <div style={{ display: 'grid', gap: '8px', marginBottom: '24px' }}>
+                            <div style={{ display: 'grid', gap: '8px' }}>
                               {docType.allDocuments.map((doc, docIndex) => (
                                 <div key={docIndex} style={{
-                                  background: 'rgba(45, 53, 97, 0.6)',
+                                  background: 'rgba(0, 0, 0, 0.2)',
                                   borderRadius: '8px',
-                                  padding: '16px',
-                                  border: '1px solid rgba(59, 130, 246, 0.2)',
+                                  padding: '12px',
+                                  border: '1px solid rgba(59, 130, 246, 0.1)',
                                   display: 'flex',
                                   justifyContent: 'space-between',
                                   alignItems: 'center'
@@ -666,29 +679,30 @@ const FinancialHub = () => {
                                   <div style={{ flex: 1 }}>
                                     <h5 style={{ 
                                       color: '#fff', 
-                                      fontSize: '16px', 
+                                      fontSize: '14px', 
                                       fontWeight: '600', 
-                                      margin: '0 0 8px 0' 
+                                      margin: '0 0 6px 0' 
                                     }}>
                                       {doc.file_name}
                                     </h5>
                                     <div style={{ 
                                       display: 'flex', 
-                                      gap: '16px', 
-                                      fontSize: '14px', 
+                                      flexDirection: 'column',
+                                      gap: '4px',
+                                      fontSize: '12px', 
                                       color: '#9CA3AF' 
                                     }}>
                                       <span>📅 Year: {doc.year}</span>
                                       <span>📁 Size: {(doc.file_size / 1024 / 1024).toFixed(2)} MB</span>
                                       <span>⏰ Uploaded: {new Date(doc.created_at).toLocaleDateString()}</span>
-                                      <span>📋 Type: {doc.doc_type}</span>
                                     </div>
                                   </div>
                                   
                                   <div style={{ 
                                     display: 'flex', 
-                                    gap: '8px', 
-                                    marginLeft: '16px' 
+                                    gap: '6px', 
+                                    marginLeft: '12px',
+                                    flexDirection: 'column'
                                   }}>
                                     <button
                                       onClick={() => viewDocumentFile(doc)}
@@ -697,16 +711,18 @@ const FinancialHub = () => {
                                         color: '#fff',
                                         border: 'none',
                                         borderRadius: '6px',
-                                        padding: '8px 12px',
-                                        fontSize: '14px',
+                                        padding: '6px 10px',
+                                        fontSize: '12px',
                                         fontWeight: '600',
                                         cursor: 'pointer',
                                         display: 'flex',
                                         alignItems: 'center',
-                                        gap: '6px'
+                                        gap: '4px',
+                                        width: '100%',
+                                        justifyContent: 'center'
                                       }}
                                     >
-                                      <FaEye /> View
+                                      <FaEye style={{ fontSize: '10px' }} /> View
                                     </button>
                                     <button
                                       onClick={() => downloadDocumentFile(doc)}
@@ -715,16 +731,18 @@ const FinancialHub = () => {
                                         color: '#fff',
                                         border: 'none',
                                         borderRadius: '6px',
-                                        padding: '8px 12px',
-                                        fontSize: '14px',
+                                        padding: '6px 10px',
+                                        fontSize: '12px',
                                         fontWeight: '600',
                                         cursor: 'pointer',
                                         display: 'flex',
                                         alignItems: 'center',
-                                        gap: '6px'
+                                        gap: '4px',
+                                        width: '100%',
+                                        justifyContent: 'center'
                                       }}
                                     >
-                                      <FaDownload /> Download
+                                      <FaDownload style={{ fontSize: '10px' }} /> Download
                                     </button>
                                     <button
                                       onClick={() => analyzeDocument(doc)}
@@ -733,16 +751,18 @@ const FinancialHub = () => {
                                         color: '#fff',
                                         border: 'none',
                                         borderRadius: '6px',
-                                        padding: '8px 12px',
-                                        fontSize: '14px',
+                                        padding: '6px 10px',
+                                        fontSize: '12px',
                                         fontWeight: '600',
                                         cursor: 'pointer',
                                         display: 'flex',
                                         alignItems: 'center',
-                                        gap: '6px'
+                                        gap: '4px',
+                                        width: '100%',
+                                        justifyContent: 'center'
                                       }}
                                     >
-                                      <FaChartBar /> Analyze
+                                      <FaChartBar style={{ fontSize: '10px' }} /> Analyze
                                     </button>
                                   </div>
                                 </div>

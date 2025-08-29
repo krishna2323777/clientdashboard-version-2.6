@@ -1,0 +1,698 @@
+/* BusinessHub Component Styles */
+
+.business-hub-container {
+  min-height: 100vh;
+  background-color: #0A0826;
+  color: white;
+}
+
+.business-hub-content {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+@media (min-width: 640px) {
+  .business-hub-content {
+    padding: 2rem 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .business-hub-content {
+    padding: 2rem 2rem;
+  }
+}
+
+/* Header Styles */
+.business-hub-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+}
+
+@media (min-width: 768px) {
+  .business-hub-header {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.business-hub-title {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+  color: white;
+}
+
+.business-hub-subtitle {
+  color: rgba(196, 181, 253, 0.7);
+  margin-top: 0.25rem;
+}
+
+/* Country Selector */
+.country-selector {
+  margin-top: 1rem;
+  background-color: #1E1B3F;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+}
+
+@media (min-width: 768px) {
+  .country-selector {
+    margin-top: 0;
+  }
+}
+
+.country-selector-content {
+  display: flex;
+  align-items: center;
+}
+
+.country-selector-label {
+  color: #C7D2FE;
+  margin-right: 0.75rem;
+}
+
+.country-selector-dropdown {
+  position: relative;
+}
+
+.country-selector-select {
+  appearance: none;
+  background-color: rgba(67, 56, 202, 0.5);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: white;
+  border-radius: 0.5rem;
+  padding: 0.5rem 2rem 0.5rem 0.75rem;
+  outline: none;
+}
+
+.country-selector-select:focus {
+  ring: 2px;
+  ring-color: rgba(99, 102, 241, 0.5);
+}
+
+.country-selector-arrow {
+  position: absolute;
+  inset-y: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 0.5rem;
+  color: #A5B4FC;
+  pointer-events: none;
+}
+
+/* Welcome Section */
+.welcome-section {
+  margin-bottom: 2.5rem;
+  background: linear-gradient(135deg, #312E81 0%, #1E1B3F 100%);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+}
+
+.welcome-content {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .welcome-content {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.welcome-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.welcome-title {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+  color: white;
+}
+
+.welcome-description {
+  color: rgba(196, 181, 253, 0.8);
+}
+
+.welcome-button {
+  padding: 0.5rem 1rem;
+  background-color: #4338CA;
+  color: white;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+}
+
+.welcome-button:hover {
+  background-color: #3730A3;
+}
+
+.welcome-video {
+  aspect-ratio: 16/9;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  background-color: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(8px);
+}
+
+.video-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(67, 56, 202, 0.5);
+  color: white;
+}
+
+/* Tab Navigation */
+.tab-navigation {
+  margin-bottom: 2rem;
+}
+
+.tab-list {
+  display: flex;
+  gap: 1.5rem;
+  border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+}
+
+.tab-button {
+  padding: 0.5rem 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 0.2s;
+  position: relative;
+  color: #A5B4FC;
+}
+
+.tab-button:hover {
+  color: white;
+}
+
+.tab-button.active {
+  color: white;
+}
+
+.tab-button.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: white;
+  border-radius: 9999px;
+}
+
+/* Services Filter */
+.services-filter {
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.filter-label {
+  color: white;
+  margin-right: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter-button {
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  background-color: rgba(67, 56, 202, 0.5);
+  color: #A5B4FC;
+}
+
+.filter-button:hover {
+  background-color: rgba(67, 56, 202, 0.8);
+  color: white;
+}
+
+.filter-button.active {
+  background-color: #4338CA;
+  color: white;
+}
+
+/* View Mode Toggle */
+.view-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.view-button {
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  transition: all 0.2s;
+  color: #A5B4FC;
+}
+
+.view-button:hover {
+  background-color: rgba(67, 56, 202, 0.5);
+}
+
+.view-button.active {
+  background-color: #4338CA;
+  color: white;
+}
+
+/* Service Cards Grid */
+.services-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 1024px) {
+  .services-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+    align-items: start;
+    justify-items: start;
+  }
+}
+
+.services-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+}
+
+/* Service Card - EXACT STYLING FROM USER'S CODE - NOW MATCHES BRANCH REGISTRATION CARD */
+.service-card {
+  background: linear-gradient(135deg, #1E1B3F 0%, #2a2654 100%);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  border: 1px solid rgba(234, 58, 112, 0.3);
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: fit-content;
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  box-sizing: border-box;
+  box-shadow: 0 4px 20px rgba(234, 58, 112, 0.1);
+}
+
+.service-card:hover {
+  border-color: rgba(234, 58, 112, 0.6);
+  box-shadow: 0 8px 30px rgba(234, 58, 112, 0.15);
+  transform: translateY(-2px);
+}
+
+.service-card.group:hover .service-card-title {
+  color: #EA3A70;
+}
+
+.service-card-status {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.service-card-status.included {
+  background-color: #6366F1;
+  color: white;
+}
+
+.service-card-status.premium {
+  background-color: rgba(67, 56, 202, 0.7);
+  color: #C7D2FE;
+}
+
+/* ALL CARDS NOW HAVE PINK ICONS - EXACT FROM CODE */
+.service-card-icon {
+  color: #EA3A70;
+  margin-bottom: 1rem;
+}
+
+.service-card-category {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background-color: rgba(67, 56, 202, 0.5);
+  color: #A5B4FC;
+  margin-bottom: 0.75rem;
+}
+
+/* ALL CARDS NOW HAVE WHITE TITLES THAT TURN PINK ON HOVER - EXACT FROM CODE */
+.service-card-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: white;
+  margin-bottom: 0.5rem;
+  transition: color 0.2s;
+}
+
+.service-card-description {
+  color: rgba(196, 181, 253, 0.7);
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+.service-card-features {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.service-card-feature {
+  display: flex;
+  align-items: center;
+  color: rgba(196, 181, 253, 0.7);
+  font-size: 0.875rem;
+}
+
+.service-card-feature-icon {
+  height: 1rem;
+  width: 1rem;
+  color: #A78BFA;
+  margin-right: 0.5rem;
+  flex-shrink: 0;
+}
+
+.service-card-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.service-card-learn-more {
+  display: flex;
+  align-items: center;
+  color: #A5B4FC;
+  font-size: 0.875rem;
+  transition: color 0.2s;
+}
+
+.service-card-learn-more:hover {
+  color: #EA3A70;
+}
+
+.service-card-button {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+}
+
+/* ALL CARDS NOW HAVE PINK BUTTONS - EXACT FROM CODE */
+.service-card-button.included {
+  background-color: #EA3A70;
+  border: 1px solid rgba(234, 58, 112, 0.3);
+  box-shadow: 0 2px 8px rgba(234, 58, 112, 0.3);
+}
+
+.service-card-button.included:hover {
+  background-color: #d63384;
+  box-shadow: 0 4px 12px rgba(234, 58, 112, 0.4);
+  transform: translateY(-1px);
+}
+
+.service-card-button.premium {
+  background-color: rgba(67, 56, 202, 0.5);
+}
+
+.service-card-button.premium:hover {
+  background-color: rgba(67, 56, 202, 0.7);
+}
+
+/* Branch Registration Card - Special styling for featured card */
+.branch-registration-card {
+  background: linear-gradient(135deg, #1E1B3F 0%, #2a2654 100%);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  border: 1px solid rgba(234, 58, 112, 0.3);
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: fit-content;
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 20px rgba(234, 58, 112, 0.1);
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.branch-registration-card:hover {
+  border-color: rgba(234, 58, 112, 0.6);
+  box-shadow: 0 8px 30px rgba(234, 58, 112, 0.15);
+  transform: translateY(-2px);
+}
+
+.branch-registration-card .service-card-button.included {
+  background-color: #EA3A70;
+  border: 1px solid rgba(234, 58, 112, 0.3);
+  box-shadow: 0 2px 8px rgba(234, 58, 112, 0.3);
+}
+
+.branch-registration-card .service-card-button.included:hover {
+  background-color: #d63384;
+  box-shadow: 0 4px 12px rgba(234, 58, 112, 0.4);
+  transform: translateY(-1px);
+}
+
+.branch-registration-card .service-card-title {
+  color: #EA3A70;
+}
+
+.branch-registration-card .service-card-title:hover {
+  color: #EA3A70;
+}
+
+.branch-registration-card .service-card-icon {
+  color: #EA3A70;
+  filter: drop-shadow(0 2px 4px rgba(234, 58, 112, 0.3));
+}
+
+/* Empty Applications */
+.empty-applications {
+  background-color: #1E1B3F;
+  backdrop-filter: blur(8px);
+  border-radius: 0.75rem;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  padding: 2rem;
+  text-align: center;
+}
+
+.empty-applications-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  background-color: rgba(67, 56, 202, 0.5);
+  border-radius: 9999px;
+  margin-bottom: 1rem;
+}
+
+.empty-applications-title {
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: white;
+  margin-bottom: 0.5rem;
+}
+
+.empty-applications-description {
+  color: rgba(196, 181, 253, 0.7);
+  margin-bottom: 1.5rem;
+  max-width: 28rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.empty-applications-button {
+  padding: 0.5rem 1rem;
+  background-color: #EA3A70;
+  color: white;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.empty-applications-button:hover {
+  background-color: rgba(234, 58, 112, 0.9);
+}
+
+/* Roadmap */
+.roadmap-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.roadmap-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: white;
+}
+
+.roadmap-description {
+  color: rgba(196, 181, 253, 0.7);
+  margin-bottom: 1.5rem;
+}
+
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .roadmap-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1024px) {
+  .roadmap-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.roadmap-card {
+  background-color: #1E1B3F;
+  backdrop-filter: blur(8px);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  transition: all 0.2s;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.roadmap-card:hover {
+  border-color: rgba(165, 180, 252, 0.5);
+}
+
+.roadmap-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.roadmap-status {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid;
+  display: flex;
+  align-items: center;
+}
+
+.roadmap-status.released {
+  background-color: rgba(99, 102, 241, 0.2);
+  color: #A5B4FC;
+  border-color: rgba(99, 102, 241, 0.3);
+}
+
+.roadmap-status.in-progress {
+  background-color: rgba(59, 130, 246, 0.2);
+  color: #60A5FA;
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.roadmap-status.planned {
+  background-color: rgba(165, 180, 252, 0.2);
+  color: #A5B4FC;
+  border-color: rgba(165, 180, 252, 0.3);
+}
+
+.roadmap-date {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #A5B4FC;
+  background-color: rgba(67, 56, 202, 0.5);
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+}
+
+.roadmap-card-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: white;
+  margin-bottom: 0.5rem;
+}
+
+.roadmap-card-description {
+  color: rgba(196, 181, 253, 0.7);
+  font-size: 0.875rem;
+  flex-grow: 1;
+}
+
+/* Responsive Design */
+@media (max-width: 640px) {
+  .business-hub-content {
+    padding: 1rem;
+  }
+  
+  .business-hub-title {
+    font-size: 1.5rem;
+  }
+  
+  .welcome-content {
+    grid-template-columns: 1fr;
+  }
+  
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .roadmap-grid {
+    grid-template-columns: 1fr;
+  }
+}

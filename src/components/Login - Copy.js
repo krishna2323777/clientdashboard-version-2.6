@@ -16,8 +16,90 @@ function Login() {
   const [message, setMessage] = useState(null);
   const [isResetMode, setIsResetMode] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const navigate = useNavigate();
   const [avatarIdx, setAvatarIdx] = useState(0);
+
+  // Function to check if company info is complete
+  const checkCompanyInfoCompleteness = async (userId) => {
+    try {
+      // Fetch company info from database
+      const { data: companyData, error: companyError } = await supabase
+        .from('company_info')
+        .select('company_name, status, base_location, registered_address, directors, shareholders')
+        .eq('user_id', userId)
+        .single();
+
+      // Fetch user profile for contact info
+      const { data: userProfile, error: userError } = await supabase
+        .from('user_profiles')
+        .select('name, phone, email')
+        .eq('user_id', userId)
+        .single();
+
+      if (companyError && companyError.code !== 'PGRST116') {
+        console.error('Error fetching company info:', companyError);
+        return false;
+      }
+
+      if (userError && userError.code !== 'PGRST116') {
+        console.error('Error fetching user profile:', userError);
+        return false;
+      }
+
+      // Check required basic fields
+      const requiredFields = {
+        company_name: companyData?.company_name,
+        status: companyData?.status,
+        base_location: companyData?.base_location,
+        contact_name: userProfile?.name,
+        contact_phone: userProfile?.phone,
+        contact_email: userProfile?.email
+      };
+
+      // Check if any required field is missing
+      const missingFields = Object.entries(requiredFields).filter(([key, value]) => {
+        return !value || value.trim() === '' || value === 'Not set';
+      });
+
+      console.log('Missing company info fields:', missingFields);
+      return missingFields.length === 0;
+    } catch (error) {
+      console.error('Error checking company info completeness:', error);
+      return false;
+    }
+  };
+
+  // Handle Google OAuth sign-in
+  const handleGoogleLogin = async () => {
+    setGoogleLoading(true);
+    setError(null);
+    
+    try {
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/dashboard`,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
+          }
+        }
+      });
+      
+      if (error) {
+        console.error('Google SSO Login Error:', error);
+        setError('Google sign-in failed. Please try again.');
+      }
+      // If successful, the user will be redirected to the dashboard
+      // The AuthMiddleware will handle the role checking after redirect
+    } catch (error) {
+      console.error('Google sign-in error:', error);
+      setError('Google sign-in failed. Please try again.');
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
 
   // Handle sign-in with Supabase and AWS
   const handleLogin = async (e) => {
@@ -70,6 +152,11 @@ function Login() {
       // If the user is a lead, proceed directly without AWS validation
       if (userRole === 'lead') {
         console.log('Lead user detected, proceeding to dashboard without AWS validation');
+        // Check if company info is complete before setting popup flag
+        const isCompanyInfoComplete = await checkCompanyInfoCompleteness(authData.user.id);
+        if (!isCompanyInfoComplete) {
+          localStorage.setItem('showCompanyInfoPopup', 'true');
+        }
         navigate('/dashboard');
       } else {
         // For non-lead users, validate with AWS backend
@@ -96,6 +183,14 @@ function Login() {
 
       if (res.ok && data.token) {
         localStorage.setItem("token", data.token);
+        // Check if company info is complete before setting popup flag
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          const isCompanyInfoComplete = await checkCompanyInfoCompleteness(user.id);
+          if (!isCompanyInfoComplete) {
+            localStorage.setItem('showCompanyInfoPopup', 'true');
+          }
+        }
         setMessage("");
         navigate("/dashboard");
       } else {
@@ -162,6 +257,32 @@ function Login() {
             <>
               <h1 className="login">Welcome Back</h1>
               <p className="login-subtitle">Please enter your credentials to log in</p>
+              
+              {/* Google Sign-in Button */}
+              <button 
+                type="button" 
+                className="google-login-button"
+                onClick={handleGoogleLogin}
+                disabled={googleLoading}
+              >
+                {googleLoading ? (
+                  <span>Signing in...</span>
+                ) : (
+                  <>
+                    <svg className="google-icon" viewBox="0 0 24 24">
+                      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                    <span>Sign in with Google</span>
+                  </>
+                )}
+              </button>
+
+              <div className="divider">
+                <span>or</span>
+              </div>
               
               <form onSubmit={handleLogin}>
                 <div className="form-group">
@@ -275,3 +396,4 @@ function Login() {
 }
 
 export default Login;
+ 

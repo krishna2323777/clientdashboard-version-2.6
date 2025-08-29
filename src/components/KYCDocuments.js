@@ -5,7 +5,7 @@ import { Shield, Eye, Upload, Clock, AlertTriangle, FileText, Users, CheckCircle
 import { supabase } from '../supabaseClient';
 import './kyc.css';
 import CorporateStructure from './CorporateStructure';
-import DocumentUploadModal from './DocumentUploadModal';
+
 
 const KYC = () => {
   const [activeTab, setActiveTab] = useState('overview');
@@ -101,7 +101,7 @@ const KYC = () => {
     type: 'Individual',
     shares: '0'
   });
-  const [showDocumentUploadModal, setShowDocumentUploadModal] = useState(false);
+
   const [targetCompanyDetails, setTargetCompanyDetails] = useState(null);
   const [loadingTargetCompanyDetails, setLoadingTargetCompanyDetails] = useState(false);
 
@@ -1892,37 +1892,7 @@ const handleUploadDocument = async (documentType) => {
       <div className="p-6">
         {/* Upload Button - Right Corner */}
         <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'flex-end' }}>
-          <button
-            onClick={() => setShowDocumentUploadModal(true)}
-            style={{
-              background: 'linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)',
-              color: '#FFFFFF',
-              padding: '12px 20px',
-              borderRadius: '12px',
-              border: 'none',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontSize: '14px',
-              fontWeight: '600',
-              cursor: 'pointer',
-              transition: 'all 0.3s ease',
-              boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)',
-              minWidth: '160px',
-              justifyContent: 'center'
-            }}
-            onMouseOver={(e) => {
-              e.target.style.transform = 'translateY(-2px)';
-              e.target.style.boxShadow = '0 6px 20px rgba(59, 130, 246, 0.4)';
-            }}
-            onMouseOut={(e) => {
-              e.target.style.transform = 'translateY(0)';
-              e.target.style.boxShadow = '0 4px 12px rgba(59, 130, 246, 0.3)';
-            }}
-          >
-            <Upload size={18} />
-            Upload Documents
-          </button>
+       
         </div>
 
         <div className="flex items-center justify-between mb-6">
@@ -3138,32 +3108,7 @@ View Full Structure
       )}
 
       {/* Document Upload Modal */}
-      <DocumentUploadModal
-        open={showDocumentUploadModal}
-        onClose={() => setShowDocumentUploadModal(false)}
-        selectedType="kyc"
-        onDocumentUploaded={() => {
-          // Refresh the documents when documents are uploaded
-          fetchExistingDocuments();
-          
-          // If a representative is selected, update their documents
-          if (selectedRepresentative) {
-            const repId = selectedRepresentative.email || selectedRepresentative.name;
-            const repDocuments = allDocumentUploads[repId] || {};
-            const repStatuses = allDocumentStatuses[repId] || {};
-            
-            setDocumentUploads({
-              passport: repDocuments.passport || null,
-              addressProof: repDocuments.addressProof || null
-            });
-            
-            setDocumentStatuses({
-              passport: repStatuses.passport || 'Not Uploaded',
-              addressProof: repStatuses.addressProof || 'Not Uploaded'
-            });
-          }
-        }}
-      />
+     
 
       {/* Details Modal */}
       {detailsModalOpen && selectedDocumentData && (

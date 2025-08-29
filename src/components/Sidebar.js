@@ -170,29 +170,35 @@ const Sidebar = ({ onToggle }) => {
           {/* ENTITY MANAGEMENT */}
           {!collapsed && (
             <div className="sidebar-section-title" onClick={() => setEntityOpen(v => !v)} style={{display: 'flex', alignItems: 'center', cursor: 'pointer'}}>
-              <span style={{flex: 1}}>ENTITY MANAGEMENT</span>
+              <span style={{flex: 1}}>Dashboard</span>
               <HiChevronDown size={18} color="white" style={{ transform: entityOpen ? 'rotate(0deg)' : 'rotate(-180deg)', transition: 'transform 0.2s' }} />
             </div>
           )}
           {entityOpen && (
             <ul>
-            
               <li>
-                <NavLink to="/corporate-hub" className={({isActive}) => isActive ? 'active' : ''} onClick={handleNavClick}>
-                  <span className="icon"><FaBuildingUser size={18} /></span>
-                  {!collapsed && <span className="label">Corporate Hub</span>}
+                <NavLink to="/generate-forms" className={({isActive}) => isActive ? 'active' : ''} onClick={handleNavClick}>
+                  <span className="icon"><Home size={18} /></span>
+                  {!collapsed && <span className="label">Corporate</span>}
                 </NavLink>
               </li>
               <li>
+                <NavLink to="/business" className={({isActive}) => isActive ? 'active' : ''} onClick={handleNavClick}>
+                  <span className="icon"><FaBuilding size={18} /></span>
+                  {!collapsed && <span className="label">Business</span>}
+                </NavLink>
+              </li>
+            
+              <li>
                 <NavLink to="/financial-hub" className={({isActive}) => isActive ? 'active' : ''} onClick={handleNavClick}>
                   <span className="icon"><FaChartPie size={18} /></span>
-                  {!collapsed && <span className="label">Financial Hub</span>}
+                  {!collapsed && <span className="label">Financial</span>}
                 </NavLink>
               </li>
               <li>
                 <NavLink to="/comprehensive-tax-dashboard" className={({isActive}) => isActive ? 'active' : ''} onClick={handleNavClick}>
                   <span className="icon"><Percent size={18} /></span>
-                  {!collapsed && <span className="label">Tax Hub</span>}
+                  {!collapsed && <span className="label">Tax </span>}
                 </NavLink>
               </li>
              

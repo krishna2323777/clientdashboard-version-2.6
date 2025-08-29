@@ -1,0 +1,10 @@
+/* FinancialData Component Styles - Matching Dashboard Theme */
+.financial-data-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1A1A4A 0%, #12123A 100%);
+  padding: 24px;
+  position: relative;
+  overflow-x: hidden;
+  color: #FFFFFF;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+}

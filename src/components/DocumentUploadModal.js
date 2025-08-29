@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./DocumentUploadModal.css";
 import { supabase } from "./SupabaseClient";
+import { useNavigate } from 'react-router-dom';
 
 // Add CSS for spinning animation
 const spinAnimation = `
@@ -56,6 +57,24 @@ const financialCategories = [
   "Debt & Loan Documentation",
   "Other Documents",
 ];
+
+// Smart category mapping function (same as in Dataroom)
+const mapFinancialCategory = (databaseCategory) => {
+  if (!databaseCategory) return 'Other Documents';
+  
+  // Try to find an exact match first
+  if (financialCategories.includes(databaseCategory)) {
+    return databaseCategory;
+  }
+  
+  // Try to find a close match
+  const closeMatch = financialCategories.find(cat => 
+    cat.toLowerCase().includes(databaseCategory.toLowerCase()) ||
+    databaseCategory.toLowerCase().includes(cat.toLowerCase())
+  );
+  
+  return closeMatch || 'Other Documents';
+};
 
 // Document validation functions
 const validateAddressProof = (documentDateStr) => {
@@ -187,12 +206,13 @@ const validateDrivingLicense = (expiryDateStr) => {
   }
 };
 
-export default function DocumentUploadModal({ open, onClose, selectedType, onDocumentUploaded }) {
+export default function DocumentUploadModal() {
+  const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [directors, setDirectors] = useState([]);
   const [loadingDirectors, setLoadingDirectors] = useState(false);
   const [selectedFinancialCategory, setSelectedFinancialCategory] = useState(null);
-  const [localSelectedType, setLocalSelectedType] = useState(selectedType);
+  const [localSelectedType, setLocalSelectedType] = useState('kyc');
   const [selectedYear, setSelectedYear] = useState('');
   const years = ['2023', '2024', '2025'];
   const [filesToUpload, setFilesToUpload] = useState([]);
@@ -216,15 +236,16 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
   const [selectedKycRepresentative, setSelectedKycRepresentative] = useState('');
 
   // Add state for user flow
-  const [userFlowType, setUserFlowType] = useState(null);
+  const [userFlowType, setUserFlowType] = useState('kyc');
 
+  // Set initial flow type when component mounts
   useEffect(() => {
-    setSelectedFinancialCategory(null); // Reset category on open/type change
-  }, [open, selectedType]);
+    setUserFlowType(localSelectedType);
+  }, [localSelectedType]);
 
   useEffect(() => {
     const fetchDirectors = async () => {
-      if (open && (selectedType === 'customKYC' || localSelectedType === 'kyc')) {
+      if (localSelectedType === 'kyc') {
         setLoadingDirectors(true);
         try {
           const { data: sessionData } = await supabase.auth.getSession();
@@ -305,18 +326,18 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
       }
     };
     fetchDirectors();
-  }, [open, selectedType, localSelectedType]);
+  }, [localSelectedType]);
 
-  // Fetch existing documents when modal opens
+  // Fetch existing documents when component loads
   useEffect(() => {
-    if (open && selectedType === 'customKYC') {
+    if (localSelectedType === 'kyc') {
       fetchExistingDocuments();
     }
-  }, [open, selectedType]);
+  }, [localSelectedType]);
 
   // Fetch existing KYC documents
   const fetchExistingDocuments = async () => {
-    if (!open || selectedType !== 'customKYC') return;
+    if (localSelectedType !== 'kyc') return;
     
     setLoadingExistingDocs(true);
     try {
@@ -755,10 +776,10 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
       setSelectedKycDocumentType('');
       setSelectedKycRepresentative('');
 
-      // Notify parent component to refresh documents
-      if (onDocumentUploaded) {
-        onDocumentUploaded();
-      }
+      // Navigate back to dataroom after successful upload
+      setTimeout(() => {
+        navigate('/dataroom');
+      }, 2000);
 
       // Refresh existing documents list
       fetchExistingDocuments();
@@ -942,11 +963,6 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
         return newState;
       });
 
-      // Notify parent component to refresh documents
-      if (onDocumentUploaded) {
-        onDocumentUploaded();
-      }
-
       // Refresh existing documents list
       fetchExistingDocuments();
 
@@ -983,17 +999,21 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
       // Upload each file
       for (let i = 0; i < filesToUpload.length; i++) {
         const file = filesToUpload[i];
-        const documentType = financialFileTypes[i];
+        const selectedCategory = financialFileTypes[i];
         
-        if (!documentType) {
+        if (!selectedCategory) {
           console.warn(`Skipping file ${file.name} - no document type selected`);
           continue;
         }
 
+        // Use smart category mapping to ensure consistency
+        const mappedCategory = mapFinancialCategory(selectedCategory);
+        console.log(`File: ${file.name}, Selected: ${selectedCategory}, Mapped: ${mappedCategory}`);
+
         const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
         const sanitizedFileName = sanitizeFileName(file.name);
         const fileName = `${timestamp}_${sanitizedFileName}`;
-        const filePath = `${userId}/${selectedYear}/${documentType}/${fileName}`;
+        const filePath = `${userId}/${selectedYear}/${mappedCategory}/${fileName}`;
 
         // Upload the file
         const { data: uploadData, error: uploadError } = await supabase
@@ -1007,16 +1027,24 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
 
         if (uploadError) throw uploadError;
 
-        // Insert document record into database
+        // Insert document record into database with mapped category
         const documentData = {
           user_id: userId,
-          doc_type: documentType,
-          category: documentType,
+          doc_type: mappedCategory,
+          category: mappedCategory, // Use mapped category for consistency
+          original_category: selectedCategory, // Store original selection for reference
           year: selectedYear,
           file_path: filePath,
           file_name: sanitizedFileName,
           file_size: file.size,
-          content_type: file.type
+          content_type: file.type,
+          upload_date: new Date().toISOString(),
+          metadata: {
+            uploaded_via: 'document_upload_modal',
+            user_selected_category: selectedCategory,
+            mapped_category: mappedCategory,
+            extraction_version: '1.0'
+          }
         };
 
         const { error: dbError } = await supabase
@@ -1033,6 +1061,12 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
       setFinancialFileTypes({});
       setSelectedYear('');
       setStep(1);
+      
+      // Navigate back to dataroom after successful upload
+      setTimeout(() => {
+        navigate('/dataroom');
+      }, 2000);
+
     } catch (error) {
       setUploadError(error.message);
     } finally {
@@ -1119,8 +1153,6 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
     );
   }
 
-  if (!open) return null;
-
   // Standard user flows
   const kycUserFlowSteps = [
     'Select and upload required KYC documents (Passport/ID, Proof of Address, UBO Declaration)',
@@ -1141,96 +1173,68 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
 
   // Always show header, stepper, and card selection
   return (
-    <div className="doc-modal-overlay">
-      <div className="doc-modal">
-        <div className="doc-modal-header">
+    <div className="doc-modal-overlay" style={{ 
+      position: 'static', 
+      background: 'linear-gradient(120deg, #0A0A2A 0%, #1A1A4A 100%)',
+      minHeight: '100vh',
+      padding: '2rem 0 4rem 0',
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", sans-serif'
+    }}>
+      <div className="doc-modal" style={{ 
+        position: 'static',
+        transform: 'none',
+        maxWidth: '1200px',
+        margin: '0 auto',
+        background: 'transparent',
+        boxShadow: 'none',
+        padding: '0 2rem'
+      }}>
+        <div className="doc-modal-header" style={{ 
+          background: '#18143a',
+          border: '1px solid #2e2f50',
+          borderRadius: '20px',
+          marginBottom: '2rem',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '1.5rem 2rem'
+        }}>
           <div className="doc-modal-title">Upload Documents</div>
-          <button className="doc-modal-close" onClick={onClose}>×</button>
+          <button 
+            onClick={() => navigate('/dataroom')}
+            style={{
+              background: '#FF4D80',
+              color: 'white',
+              border: 'none',
+              borderRadius: '8px',
+              padding: '8px 16px',
+              fontSize: '14px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}
+          >
+            ← Back to Dataroom
+          </button>
         </div>
         
         {/* Flow Steps at the Top */}
         {userFlowType && (
-          <div style={{
-            background: '#1a1b36',
-            borderBottom: '1px solid #2e2f50',
-            padding: '20px 24px',
-            marginBottom: '24px'
-          }}>
-            <div style={{
-              fontWeight: 700,
-              fontSize: '1.1rem',
-              color: '#FF4D80',
-              marginBottom: '16px',
-              textAlign: 'center'
-            }}>
+          <div className="flow-steps">
+            <div className="flow-title">
               {userFlowType === 'kyc' ? 'KYB Verification Flow' : 'Financial Documents Flow'}
             </div>
-            <div style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              gap: '8px',
-              flexWrap: 'wrap'
-            }}>
+            <div className="steps-container">
               {userFlowType === 'kyc' ? kycUserFlowSteps.slice(0, 4).map((step, idx) => (
-                <div key={idx} style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  background: '#232448',
-                  border: '1px solid #2e2f50',
-                  borderRadius: '8px',
-                  padding: '8px 12px',
-                  fontSize: '0.85rem',
-                  color: '#D1D5DB',
-                  minWidth: '120px',
-                  textAlign: 'center'
-                }}>
-                  <div style={{
-                    width: '20px',
-                    height: '20px',
-                    borderRadius: '50%',
-                    background: '#FF4D80',
-                    color: '#fff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '0.75rem',
-                    fontWeight: 'bold'
-                  }}>
-                    {idx + 1}
-                  </div>
-                  <span style={{ fontSize: '0.75rem' }}>{step.split(' ').slice(0, 3).join(' ')}...</span>
+                <div key={idx} className="step-item">
+                  <div className="step-number">{idx + 1}</div>
+                  <div className="step-text">{step.split(' ').slice(0, 3).join(' ')}...</div>
                 </div>
               )) : financialUserFlowSteps.slice(0, 4).map((step, idx) => (
-                <div key={idx} style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  background: '#232448',
-                  border: '1px solid #2e2f50',
-                  borderRadius: '8px',
-                  padding: '8px 12px',
-                  fontSize: '0.85rem',
-                  color: '#D1D5DB',
-                  minWidth: '120px',
-                  textAlign: 'center'
-                }}>
-                  <div style={{
-                    width: '20px',
-                    height: '20px',
-                    borderRadius: '50%',
-                    background: '#3366FF',
-                    color: '#fff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '0.75rem',
-                    fontWeight: 'bold'
-                  }}>
-                    {idx + 1}
-                  </div>
-                  <span style={{ fontSize: '0.75rem' }}>{step.split(' ').slice(0, 3).join(' ')}...</span>
+                <div key={idx} className="step-item">
+                  <div className="step-number">{idx + 1}</div>
+                  <div className="step-text">{step.split(' ').slice(0, 3).join(' ')}...</div>
                 </div>
               ))}
             </div>
@@ -1239,66 +1243,66 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
         
         <div className="doc-modal-content">
           {/* Card selection */}
-          <div style={{ marginBottom: '2rem' }}>
+          <div className="question-section">
             <div className="doc-modal-question">
               What are you uploading documents for?
             </div>
             <div className="doc-modal-cards-row">
               <div
                 className={`doc-modal-card ${localSelectedType === 'kyc' ? 'selected' : ''}`}
-                onClick={() => { setLocalSelectedType('kyc'); setStep(1); setUserFlowType('kyc'); }}
+                onClick={() => { 
+                  setLocalSelectedType('kyc'); 
+                  setStep(1); 
+                  setUserFlowType('kyc');
+                  // Clear financial data when switching to KYC
+                  setFilesToUpload([]);
+                  setFinancialFileTypes({});
+                  setSelectedYear('');
+                }}
               >
                 <div className="doc-modal-card-title">KYB Verification</div>
                 <div className="doc-modal-card-desc">Documents for Know Your Customer verification</div>
               </div>
               <div
                 className={`doc-modal-card ${localSelectedType === 'financial' ? 'selected' : ''}`}
-                onClick={() => { setLocalSelectedType('financial'); setStep(1); setUserFlowType('financial'); }}
+                onClick={() => { 
+                  setLocalSelectedType('financial'); 
+                  setStep(1); 
+                  setUserFlowType('financial');
+                  // Clear KYC data when switching to financial
+                  setKycFileUploads({});
+                  setSelectedKycFile(null);
+                  setSelectedKycDocumentType('');
+                  setSelectedKycRepresentative('');
+                }}
               >
                 <div className="doc-modal-card-title">Financial Documents</div>
                 <div className="doc-modal-card-desc">Documents for financial reporting and analysis</div>
               </div>
             </div>
           </div>
-          {/* Content below cards (upload forms, etc.) remains unchanged */}
 
-          {localSelectedType === 'kyc' && step === 1 && (
+          {/* Content below cards - Show only selected type */}
+          {localSelectedType === 'kyc' && (
             <div className="doc-modal-req-list">
               <div className="doc-modal-req-title">Upload KYC Documents</div>
               
               {/* New KYC Upload Flow */}
-              <div style={{ 
-                background: '#1a1b36', 
-                border: '1px solid #2e2f50', 
-                borderRadius: '8px', 
-                padding: '16px',
-                marginBottom: '16px'
-              }}>
-                <div style={{ fontWeight: 600, marginBottom: 16, color: '#fff' }}>
+              <div className="doc-modal-upload-section">
+                <div className="doc-modal-upload-title">
                   Upload New KYC Document
                 </div>
                 
                 {/* Step 1: File Upload */}
-                <div style={{ marginBottom: 16 }}>
-                  <div style={{ fontWeight: 500, marginBottom: 8, color: '#D1D5DB' }}>
-                    1. Select File:
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-                    <input 
-                      type="file" 
-                      accept=".pdf,.jpg,.jpeg,.png,.doc" 
-                      onChange={handleKycFileUpload}
-                      style={{ marginBottom: 8 }}
-                    />
-                  </div>
+                <div className="doc-modal-upload-step">
+                  <label className="step-label">1. Select File:</label>
+                  <input 
+                    type="file" 
+                    accept=".pdf,.jpg,.jpeg,.png,.doc" 
+                    onChange={handleKycFileUpload}
+                  />
                   {selectedKycFile && (
-                    <div style={{ 
-                      background: '#232448', 
-                      padding: '8px 12px',
-                      borderRadius: '6px',
-                      fontSize: '12px',
-                      color: '#D1D5DB'
-                    }}>
+                    <div className="file-info" style={{ marginTop: '12px' }}>
                       Selected: {selectedKycFile.name} ({formatFileSize(selectedKycFile.size)})
                     </div>
                   )}
@@ -1306,24 +1310,13 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
 
                 {/* Step 2: Document Type Selection */}
                 {selectedKycFile && (
-                  <div style={{ marginBottom: 16 }}>
-                    <div style={{ fontWeight: 500, marginBottom: 8, color: '#D1D5DB' }}>
-                      2. Select Document Type:
-                    </div>
+                  <div className="doc-modal-upload-step">
+                    <label className="step-label">2. Select Document Type:</label>
                     <select
                       value={selectedKycDocumentType}
                       onChange={(e) => {
                         setSelectedKycDocumentType(e.target.value);
                         setSelectedKycRepresentative(''); // Reset representative when type changes
-                      }}
-                      style={{
-                        background: '#232448',
-                        color: '#fff',
-                        border: '1px solid #2e2f50',
-                        borderRadius: '6px',
-                        padding: '8px 12px',
-                        fontSize: '14px',
-                        width: '100%'
                       }}
                     >
                       <option value="">Select document type...</option>
@@ -1339,16 +1332,14 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
 
                 {/* Step 3: Representative Selection (for passport and address proof) */}
                 {selectedKycFile && (selectedKycDocumentType === 'passport' || selectedKycDocumentType === 'addressProof') && (
-                  <div style={{ marginBottom: 16 }}>
-                    <div style={{ fontWeight: 500, marginBottom: 8, color: '#D1D5DB' }}>
-                      3. Select Representative:
-                    </div>
+                  <div className="doc-modal-upload-step">
+                    <label className="step-label">3. Select Representative:</label>
                     {loadingDirectors ? (
-                      <div style={{ color: '#F59E0B' }}>Loading directors...</div>
+                      <div className="processing-status">Loading directors...</div>
                     ) : directors.length === 0 ? (
-                      <div style={{ color: '#EF4444' }}>
+                      <div className="status-message status-error">
                         No directors found. 
-                        <div style={{ fontSize: '12px', marginTop: '4px', color: '#9CA3AF' }}>
+                        <div style={{ fontSize: '12px', marginTop: '8px' }}>
                           Please add directors in your company profile first.
                         </div>
                       </div>
@@ -1357,15 +1348,6 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
                         <select
                           value={selectedKycRepresentative}
                           onChange={(e) => setSelectedKycRepresentative(e.target.value)}
-                          style={{
-                            background: '#232448',
-                            color: '#fff',
-                            border: '1px solid #2e2f50',
-                            borderRadius: '6px',
-                            padding: '8px 12px',
-                            fontSize: '14px',
-                            width: '100%'
-                          }}
                         >
                           <option value="">Select representative...</option>
                           {directors.map((director, idx) => (
@@ -1376,14 +1358,7 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
                         </select>
                         
                         {/* Debug info */}
-                        <div style={{ 
-                          fontSize: '11px', 
-                          color: '#9CA3AF', 
-                          marginTop: '4px',
-                          background: '#232448',
-                          padding: '4px 8px',
-                          borderRadius: '4px'
-                        }}>
+                        <div className="status-message status-info" style={{ marginTop: '8px' }}>
                           Found {directors.length} director(s)
                         </div>
                       </>
@@ -1394,10 +1369,8 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
                 {/* Step 4: Process and Upload */}
                 {selectedKycFile && selectedKycDocumentType && 
                  ((selectedKycDocumentType !== 'passport' && selectedKycDocumentType !== 'addressProof') || selectedKycRepresentative) && (
-                  <div style={{ marginBottom: 16 }}>
-                    <div style={{ fontWeight: 500, marginBottom: 8, color: '#D1D5DB' }}>
-                      4. Process and Upload:
-                    </div>
+                  <div className="doc-modal-upload-step">
+                    <label className="step-label">4. Process and Upload:</label>
                     {(() => {
                       const director = (selectedKycDocumentType === 'passport' || selectedKycDocumentType === 'addressProof') && selectedKycRepresentative 
                         ? directors.find(d => (d.email || d.name) === selectedKycRepresentative)
@@ -1409,12 +1382,11 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
                       
                       return (
                         <>
-                          <div style={{ display: 'flex', gap: '8px' }}>
+                          <div className="button-group">
                             <button 
                               className="doc-modal-continue"
                               onClick={processKycDocument}
                               disabled={isProcessing}
-                              style={{ flex: 1 }}
                             >
                               {isProcessing ? 'Processing...' : 'Process Document'}
                             </button>
@@ -1423,7 +1395,6 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
                                 className="doc-modal-continue"
                                 onClick={handleKycUploadWithFlow}
                                 disabled={uploading}
-                                style={{ flex: 1 }}
                               >
                                 {uploading ? 'Uploading...' : 'Upload Document'}
                               </button>
@@ -1432,40 +1403,21 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
 
                           {/* Show processing status */}
                           {isProcessing && (
-                            <div style={{ 
-                              display: 'flex', 
-                              alignItems: 'center', 
-                              gap: '8px',
-                              color: '#F59E0B',
-                              fontSize: '14px',
-                              marginTop: '8px'
-                            }}>
-                              <div className="animate-spin" style={{
-                                width: '16px',
-                                height: '16px',
-                                border: '2px solid #F59E0B',
-                                borderTop: '2px solid transparent',
-                                borderRadius: '50%',
-                                animation: 'spin 1s linear infinite'
-                              }}></div>
+                            <div className="processing-status">
+                              <div className="spinner"></div>
                               Processing document...
                             </div>
                           )}
                           
                           {/* Show upload status */}
                           {uploadData && !isProcessing && (
-                            <div style={{ 
-                              background: uploadData.status === 'approved' ? '#10B981' : 
-                                         uploadData.status === 'rejected' ? '#EF4444' : '#3B82F6',
-                              color: 'white',
-                              padding: '8px 12px',
-                              borderRadius: '6px',
-                              fontSize: '12px',
-                              marginTop: '8px'
-                            }}>
+                            <div className={`status-message ${
+                              uploadData.status === 'approved' ? 'status-success' : 
+                              uploadData.status === 'rejected' ? 'status-error' : 'status-info'
+                            }`}>
                               Status: {uploadData.status}
                               {uploadData.message && (
-                                <div style={{ fontSize: '11px', marginTop: '4px' }}>
+                                <div style={{ fontSize: '12px', marginTop: '8px' }}>
                                   {uploadData.message}
                                 </div>
                               )}
@@ -1477,189 +1429,116 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
                   </div>
                 )}
               </div>
-
-              {/* Existing Documents Section */}
-
             </div>
           )}
-          {localSelectedType === 'financial' && step === 1 && (
-            <>
-              <div className="doc-modal-req-list">
-                <div className="doc-modal-req-title">Upload Financial Documents</div>
-                
-                {/* Year Selection */}
-                <div style={{ marginBottom: 24 }}>
-                  <div style={{ fontWeight: 600, marginBottom: 8, color: '#fff' }}>
-                    Select Year:
-                  </div>
-                  <div style={{ display: 'flex', gap: 12, marginBottom: 16 }}>
-                    {years.map((year) => (
-                      <button
-                        key={year}
-                        className={`doc-modal-continue${selectedYear === year ? ' selected' : ''}`}
-                        style={{ 
-                          minWidth: 80, 
-                          background: selectedYear === year ? '#FF4D80' : undefined,
-                          border: selectedYear === year ? 'none' : '1px solid #2e2f50'
-                        }}
-                        onClick={() => setSelectedYear(year)}
-                      >
-                        {year}
-                      </button>
+
+          {localSelectedType === 'financial' && (
+            <div className="doc-modal-req-list">
+              <div className="doc-modal-req-title">Upload Financial Documents</div>
+              
+              {/* Year Selection */}
+              <div className="year-selection">
+                <div className="doc-modal-upload-title">Select Year:</div>
+                <div className="year-buttons">
+                  {years.map((year) => (
+                    <button
+                      key={year}
+                      className={`year-button ${selectedYear === year ? 'selected' : ''}`}
+                      onClick={() => setSelectedYear(year)}
+                    >
+                      {year}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* File Upload Section */}
+              <div className="doc-modal-upload-section">
+                <div className="doc-modal-upload-title">Select Files and Document Types:</div>
+                <input
+                  type="file"
+                  multiple
+                  onChange={e => {
+                    const newFiles = Array.from(e.target.files);
+                    setFilesToUpload(newFiles);
+                    // Initialize document types for new files
+                    const newFileTypes = {};
+                    newFiles.forEach((file, index) => {
+                      newFileTypes[index] = '';
+                    });
+                    setFinancialFileTypes(prev => ({ ...prev, ...newFileTypes }));
+                  }}
+                />
+                {filesToUpload.length > 0 && (
+                  <div className="file-list">
+                    <div className="upload-title">Selected Files ({filesToUpload.length}):</div>
+                    {filesToUpload.map((file, index) => (
+                      <div key={index} className="file-item">
+                        <div className="file-header">
+                          <div className="file-info">
+                            <span style={{ fontSize: '20px' }}>📄</span>
+                            <span className="file-name">{file.name}</span>
+                          </div>
+                          <div className="file-size">
+                            {formatFileSize(file.size)}
+                          </div>
+                          <button 
+                            className="remove-button"
+                            onClick={() => {
+                              removeFile(index);
+                              setFinancialFileTypes(prev => {
+                                const newTypes = { ...prev };
+                                delete newTypes[index];
+                                return newTypes;
+                              });
+                            }}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                        <div style={{ marginTop: '12px' }}>
+                          <label className="step-label">Document Type:</label>
+                          <select
+                            value={financialFileTypes[index] || ''}
+                            onChange={(e) => setFinancialFileTypes(prev => ({
+                              ...prev,
+                              [index]: e.target.value
+                            }))}
+                          >
+                            <option value="">Select document type...</option>
+                            {financialCategories.map((cat) => (
+                              <option key={cat} value={cat}>
+                                {cat}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
                     ))}
-                  </div>
-                </div>
-
-                {/* File Upload Section */}
-                <div style={{ marginBottom: 16 }}>
-                  <div style={{ fontWeight: 600, marginBottom: 8, color: '#fff' }}>
-                    Select Files and Document Types:
-                  </div>
-                  <div className="doc-file-upload-row">
-                    <input
-                      type="file"
-                      multiple
-                      onChange={e => {
-                        const newFiles = Array.from(e.target.files);
-                        setFilesToUpload(newFiles);
-                        // Initialize document types for new files
-                        const newFileTypes = {};
-                        newFiles.forEach((file, index) => {
-                          newFileTypes[index] = '';
-                        });
-                        setFinancialFileTypes(prev => ({ ...prev, ...newFileTypes }));
-                      }}
-                      style={{ marginBottom: 16 }}
-                    />
-                  </div>
-                  {filesToUpload.length > 0 && (
-                    <div style={{ 
-                      background: '#1a1b36', 
-                      border: '1px solid #2e2f50', 
-                      borderRadius: '8px', 
-                      padding: '12px',
-                      marginTop: '12px'
-                    }}>
-                      <div style={{ fontWeight: 600, marginBottom: 8, color: '#fff' }}>
-                        Selected Files ({filesToUpload.length}):
-                      </div>
-                      {filesToUpload.map((file, index) => (
-                        <div key={index} style={{ 
-                          padding: '12px 0',
-                          borderBottom: index < filesToUpload.length - 1 ? '1px solid #2e2f50' : 'none'
-                        }}>
-                          <div style={{ 
-                            display: 'flex', 
-                            justifyContent: 'space-between', 
-                            alignItems: 'center',
-                            marginBottom: '8px'
-                          }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              <span style={{ fontSize: '16px' }}>📄</span>
-                              <span style={{ color: '#fff', fontSize: '14px' }}>{file.name}</span>
-                            </div>
-                            <div style={{ fontSize: '12px', color: '#9CA3AF' }}>
-                              {formatFileSize(file.size)}
-                            </div>
-                            <button 
-                              onClick={() => {
-                                removeFile(index);
-                                setFinancialFileTypes(prev => {
-                                  const newTypes = { ...prev };
-                                  delete newTypes[index];
-                                  return newTypes;
-                                });
-                              }}
-                              style={{
-                                background: '#EF4444',
-                                color: 'white',
-                                border: 'none',
-                                borderRadius: '4px',
-                                padding: '4px 8px',
-                                fontSize: '12px',
-                                cursor: 'pointer',
-                                marginLeft: '10px'
-                              }}
-                            >
-                              Remove
-                            </button>
-                          </div>
-                          <div style={{ marginTop: '8px' }}>
-                            <label style={{ 
-                              color: '#D1D5DB', 
-                              fontSize: '12px', 
-                              marginBottom: '4px',
-                              display: 'block'
-                            }}>
-                              Document Type:
-                            </label>
-                            <select
-                              value={financialFileTypes[index] || ''}
-                              onChange={(e) => setFinancialFileTypes(prev => ({
-                                ...prev,
-                                [index]: e.target.value
-                              }))}
-                              style={{
-                                background: '#232448',
-                                color: '#fff',
-                                border: '1px solid #2e2f50',
-                                borderRadius: '6px',
-                                padding: '6px 8px',
-                                fontSize: '12px',
-                                width: '100%'
-                              }}
-                            >
-                              <option value="">Select document type...</option>
-                              {financialCategories.map((cat) => (
-                                <option key={cat} value={cat}>{cat}</option>
-                              ))}
-                            </select>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* Upload Summary */}
-                {filesToUpload.length > 0 && selectedYear && (
-                  <div style={{ 
-                    background: '#1a1b36', 
-                    border: '1px solid #2e2f50', 
-                    borderRadius: '8px', 
-                    padding: '12px',
-                    marginBottom: '16px'
-                  }}>
-                    <div style={{ fontWeight: 600, marginBottom: 8, color: '#fff' }}>
-                      Upload Summary:
-                    </div>
-                    <div style={{ color: '#D1D5DB', marginBottom: '4px' }}>
-                      • Year: {selectedYear}
-                    </div>
-                    <div style={{ color: '#D1D5DB', marginBottom: '4px' }}>
-                      • Files: {filesToUpload.length} document(s)
-                    </div>
-                    <div style={{ marginTop: '12px' }}>
-                      <div style={{ fontWeight: 600, marginBottom: 8, color: '#fff', fontSize: '14px' }}>
-                        File Details:
-                      </div>
-                      {filesToUpload.map((file, index) => (
-                        <div key={index} style={{ 
-                          padding: '8px 0',
-                          borderBottom: index < filesToUpload.length - 1 ? '1px solid #2e2f50' : 'none'
-                        }}>
-                          <div style={{ color: '#D1D5DB', fontSize: '12px' }}>
-                            • {file.name} → {financialFileTypes[index] || 'No type selected'}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
                   </div>
                 )}
               </div>
+
+              {/* Upload Summary */}
+              {filesToUpload.length > 0 && selectedYear && (
+                <div className="upload-summary">
+                  <div className="upload-summary-title">Upload Summary:</div>
+                  <div className="upload-summary-item">• Year: {selectedYear}</div>
+                  <div className="upload-summary-item">• Files: {filesToUpload.length} document(s)</div>
+                  
+                  <div className="upload-file-details">
+                    <div className="upload-summary-title">File Details:</div>
+                    {filesToUpload.map((file, index) => (
+                      <div key={index} className="upload-file-detail-item">
+                        • {file.name} → {financialFileTypes[index] || 'No type selected'}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
               
               {/* Upload Button */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 24 }}>
+              <div className="button-group">
                 <button 
                   className="doc-modal-continue" 
                   onClick={handleFinancialUpload}
@@ -1673,32 +1552,41 @@ export default function DocumentUploadModal({ open, onClose, selectedType, onDoc
                   {uploading ? 'Uploading...' : `Upload ${filesToUpload.length} File${filesToUpload.length !== 1 ? 's' : ''}`}
                 </button>
               </div>
-            </>
+              
+              {/* Validation Messages */}
+              {filesToUpload.length > 0 && selectedYear && (
+                <div style={{ marginTop: '24px' }}>
+                  {(() => {
+                    const hasMissingCategories = Object.values(financialFileTypes).some(type => !type);
+                    
+                    if (hasMissingCategories) {
+                      return (
+                        <div className="status-message status-warning">
+                          ⚠️ Please select categories for all files before uploading
+                        </div>
+                      );
+                    }
+                    
+                    return (
+                      <div className="status-message status-success">
+                        ✅ All files categorized and ready for upload!
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+            </div>
           )}
           
           
           {/* Success and Error Messages */}
           {successMessage && (
-            <div style={{
-              background: '#10B981',
-              color: 'white',
-              padding: '12px 16px',
-              borderRadius: '8px',
-              marginTop: '16px',
-              fontSize: '14px'
-            }}>
+            <div className="status-message status-success">
               {successMessage}
             </div>
           )}
           {uploadError && (
-            <div style={{
-              background: '#EF4444',
-              color: 'white',
-              padding: '12px 16px',
-              borderRadius: '8px',
-              marginTop: '16px',
-              fontSize: '14px'
-            }}>
+            <div className="status-message status-error">
               {uploadError}
             </div>
           )}

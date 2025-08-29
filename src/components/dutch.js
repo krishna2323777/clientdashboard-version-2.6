@@ -9,7 +9,7 @@ const DutchRegistration = () => {
   };
 
   const renderSectionContent = (section) => {
-    if (section === expandedSection) {
+    if (section === expandedSection) { 
       return (
         <div className="section-content">
           {section === 'banking' && (

@@ -4,7 +4,6 @@ import './Login.css';
 import loginImage from '../assests/login.png'; 
 import logo from '../assests/logo.png';
 import { supabase } from './SupabaseClient';
-import API_BASE_URL from './config';
 import AuthSlider from './AuthSlider';
 import { slides as authSlides } from './AuthSlider';
 
@@ -101,7 +100,7 @@ function Login() {
     }
   };
 
-  // Handle sign-in with Supabase and AWS
+  // Handle sign-in with Supabase
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -149,19 +148,13 @@ function Login() {
       const userRole = roleData && roleData.length > 0 ? roleData[0].role : 'lead';
       localStorage.setItem('userRole', userRole);
       
-      // If the user is a lead, proceed directly without AWS validation
-      if (userRole === 'lead') {
-        console.log('Lead user detected, proceeding to dashboard without AWS validation');
-        // Check if company info is complete before setting popup flag
-        const isCompanyInfoComplete = await checkCompanyInfoCompleteness(authData.user.id);
-        if (!isCompanyInfoComplete) {
-          localStorage.setItem('showCompanyInfoPopup', 'true');
-        }
-        navigate('/dashboard');
-      } else {
-        // For non-lead users, validate with AWS backend
-        await validateWithAWS();
+      // Check if company info is complete before setting popup flag
+      const isCompanyInfoComplete = await checkCompanyInfoCompleteness(authData.user.id);
+      if (!isCompanyInfoComplete) {
+        localStorage.setItem('showCompanyInfoPopup', 'true');
       }
+      
+      navigate('/dashboard');
     } catch (error) {
       console.error('Error during login:', error.message);
       setError(error.message);
@@ -169,38 +162,8 @@ function Login() {
       setLoading(false);
     }
   };
+ 
 
-  // AWS validation for non-lead users
-  const validateWithAWS = async () => {
-    try {
-      const res = await fetch(`${API_BASE_URL}/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password })
-      });
-
-      const data = await res.json();
-
-      if (res.ok && data.token) {
-        localStorage.setItem("token", data.token);
-        // Check if company info is complete before setting popup flag
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          const isCompanyInfoComplete = await checkCompanyInfoCompleteness(user.id);
-          if (!isCompanyInfoComplete) {
-            localStorage.setItem('showCompanyInfoPopup', 'true');
-          }
-        }
-        setMessage("");
-        navigate("/dashboard");
-      } else {
-        setMessage(data.detail || "Something went wrong.");
-      }
-    } catch (error) {
-      console.error("Error:", error);
-      setMessage("Server error. Please try again.");
-    }
-  };
  
 
   // Handle password reset request
@@ -396,3 +359,4 @@ function Login() {
 }
 
 export default Login;
+ 

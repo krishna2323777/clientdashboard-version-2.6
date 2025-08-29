@@ -77,11 +77,13 @@ const Dataroom = () => {
   const [filteredDocuments, setFilteredDocuments] = useState([]);
   const [loadingActions, setLoadingActions] = useState({});
   const [documentTypeFilter, setDocumentTypeFilter] = useState('all');
+  const [financialSubcategoryFilter, setFinancialSubcategoryFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [tooltip, setTooltip] = useState({ show: false, content: [], position: { x: 0, y: 0 } });
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   const [selectedDocumentData, setSelectedDocumentData] = useState(null);
   const [docTypes, setDocTypes] = useState(initialDocTypes);
+  const [showAllDocuments, setShowAllDocuments] = useState(false);
 
   // Fetch documents from Supabase
   const fetchDocuments = async () => {
@@ -150,12 +152,31 @@ const Dataroom = () => {
 
       // Format financial documents
       if (financialDocs) {
+        console.log('Raw financial documents from database:', financialDocs);
+        
         financialDocs.forEach(doc => {
+          // Map database category to display category for proper filtering
+          let displayCategory = doc.category || doc.doc_type || 'Other Documents';
+          
+          // Ensure the category matches one of our financial categories for proper filtering
+          if (displayCategory && !financialCategories.includes(displayCategory)) {
+            // Try to find a close match or default to 'Other Documents'
+            const closeMatch = financialCategories.find(cat => 
+              cat.toLowerCase().includes(displayCategory.toLowerCase()) ||
+              displayCategory.toLowerCase().includes(cat.toLowerCase())
+            );
+            displayCategory = closeMatch || 'Other Documents';
+          }
+          
+          console.log(`Document: ${doc.file_name}, Original Category: ${doc.category || doc.doc_type}, Mapped Category: ${displayCategory}`);
+          
           allDocs.push({
             id: doc.id,
             name: doc.file_name,
             type: 'financial',
-            category: doc.category || doc.doc_type,
+            category: displayCategory,
+            originalCategory: doc.category || doc.doc_type, // Keep original for reference
+            subcategory: doc.subcategory || 'General',
             year: doc.year || new Date(doc.created_at).getFullYear().toString(),
             uploadDate: doc.created_at,
             fileSize: doc.file_size,
@@ -163,6 +184,8 @@ const Dataroom = () => {
             filePath: doc.file_path
           });
         });
+        
+        console.log('Processed financial documents:', allDocs.filter(doc => doc.type === 'financial'));
       }
 
       // Format signed documents from kvk_signed_forms
@@ -223,13 +246,34 @@ const Dataroom = () => {
     }
   };
 
-  // Filter documents by year and document type
+  // Get available financial categories from actual documents
+  const getAvailableFinancialCategories = () => {
+    const financialDocs = documents.filter(doc => doc.type === 'financial');
+    const availableCategories = [...new Set(financialDocs.map(doc => doc.category))];
+    
+    // Return both available categories and the full list for comparison
+    return {
+      available: availableCategories,
+      all: financialCategories,
+      hasMismatch: availableCategories.some(cat => !financialCategories.includes(cat))
+    };
+  };
+
+  // Filter documents by year, document type, financial subcategory, and search query
   useEffect(() => {
     let filtered = documents;
 
     // Filter by document type
     if (documentTypeFilter !== 'all') {
       filtered = filtered.filter(doc => doc.type === documentTypeFilter);
+    }
+
+    // Filter by financial subcategory if financial documents are selected
+    if (documentTypeFilter === 'financial' && financialSubcategoryFilter !== 'all') {
+      filtered = filtered.filter(doc => {
+        // Check if the document's category matches the selected subcategory
+        return doc.category === financialSubcategoryFilter;
+      });
     }
 
     // Filter by year
@@ -243,12 +287,19 @@ const Dataroom = () => {
       filtered = filtered.filter(doc => 
         doc.name.toLowerCase().includes(query) ||
         doc.category.toLowerCase().includes(query) ||
-        doc.type.toLowerCase().includes(query)
+        doc.type.toLowerCase().includes(query) ||
+        (doc.subcategory && doc.subcategory.toLowerCase().includes(query)) ||
+        (doc.originalCategory && doc.originalCategory.toLowerCase().includes(query))
       );
     }
 
+    // Limit documents if not showing all
+    if (!showAllDocuments) {
+      filtered = filtered.slice(0, 10); // Show first 10 documents
+    }
+
     setFilteredDocuments(filtered);
-  }, [documents, selectedYear, documentTypeFilter, searchQuery]);
+  }, [documents, selectedYear, documentTypeFilter, financialSubcategoryFilter, searchQuery, showAllDocuments]);
 
   // Fetch documents on component mount
   useEffect(() => {
@@ -282,6 +333,33 @@ const Dataroom = () => {
     setModalOpen(false);
     // Refresh documents after modal closes
     fetchDocuments();
+  };
+
+  const handleDocumentTypeFilterChange = (newType) => {
+    setDocumentTypeFilter(newType);
+    setFinancialSubcategoryFilter('all'); // Reset subcategory when changing main type
+    setShowAllDocuments(false); // Reset view all when changing filters
+  };
+
+  const handleFinancialSubcategoryChange = (subcategory) => {
+    setFinancialSubcategoryFilter(subcategory);
+    setShowAllDocuments(false); // Reset view all when changing subcategory
+  };
+
+  const handleViewAllDocuments = () => {
+    if (showAllDocuments) {
+      setShowAllDocuments(false);
+    } else {
+      setShowAllDocuments(true);
+    }
+  };
+
+  const handleClearFilters = () => {
+    setDocumentTypeFilter('all');
+    setFinancialSubcategoryFilter('all');
+    setSelectedYear('all');
+    setSearchQuery('');
+    setShowAllDocuments(false);
   };
 
   const formatFileSize = (bytes) => {
@@ -782,7 +860,7 @@ const Dataroom = () => {
           </div>
         )}
 
-        <div className="dru-upload-dashed-box" onClick={() => openModal('customKYB')} style={{ cursor: 'pointer' }}>
+        <div className="dru-upload-dashed-box" onClick={() => navigate('/upload-documents')} style={{ cursor: 'pointer' }}>
           <div className="dru-upload-dashed-content">
             <div className="dru-upload-dashed-icon">
               <svg width="40" height="40" fill="none" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#18143a"/><path d="M20 28V14M20 14l-5 5M20 14l5 5" stroke="#FF4D80" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -887,7 +965,10 @@ const Dataroom = () => {
               background: '#FF4D80'
             }}></div>
             <span style={{ color: '#D1D5DB', fontSize: '14px' }}>
-              Total: {documents.length} documents
+              {filteredDocuments.length === documents.length ? 
+                `Total: ${documents.length} documents` : 
+                `Filtered: ${filteredDocuments.length} of ${documents.length} documents`
+              }
             </span>
           </div>
         </div>
@@ -921,7 +1002,7 @@ const Dataroom = () => {
               <label style={{ color: '#D1D5DB', fontSize: '14px' }}>Document Type:</label>
               <select 
                 value={documentTypeFilter} 
-                onChange={(e) => setDocumentTypeFilter(e.target.value)}
+                onChange={(e) => handleDocumentTypeFilterChange(e.target.value)}
                 style={{
                   background: '#232448',
                   color: '#fff',
@@ -938,6 +1019,60 @@ const Dataroom = () => {
                 <option value="signed">Signed Documents</option>
               </select>
             </div>
+
+            {/* Financial Subcategory Filter (if applicable) */}
+            {documentTypeFilter === 'financial' && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <label style={{ color: '#D1D5DB', fontSize: '14px' }}>Subcategory:</label>
+                <select 
+                  value={financialSubcategoryFilter} 
+                  onChange={(e) => handleFinancialSubcategoryChange(e.target.value)}
+                  style={{
+                    background: '#232448',
+                    color: '#fff',
+                    border: '1px solid #2e2f50',
+                    borderRadius: '8px',
+                    padding: '8px 12px',
+                    fontSize: '14px',
+                    minWidth: '140px'
+                  }}
+                >
+                  <option value="all">All Subcategories</option>
+                  {(() => {
+                    const { available, all, hasMismatch } = getAvailableFinancialCategories();
+                    
+                    // Show available categories first, then all categories
+                    return [
+                      ...available.map(cat => (
+                        <option key={cat} value={cat} style={{ color: '#10B981' }}>
+                          {cat} ✓
+                        </option>
+                      )),
+                      ...all.filter(cat => !available.includes(cat)).map(cat => (
+                        <option key={cat} value={cat} style={{ color: '#6B7280' }}>
+                          {cat} (0 docs)
+                        </option>
+                      ))
+                    ];
+                  })()}
+                </select>
+                {/* Debug info - show available categories in current documents */}
+                <div style={{ 
+                  fontSize: '11px', 
+                  color: '#9CA3AF',
+                  background: '#232448',
+                  padding: '4px 8px',
+                  borderRadius: '4px',
+                  border: '1px solid #2e2f50'
+                }}>
+                  {(() => {
+                    const { available, hasMismatch } = getAvailableFinancialCategories();
+                    const financialDocs = documents.filter(doc => doc.type === 'financial');
+                    return `${available.length} categories • ${financialDocs.length} docs`;
+                  })()}
+                </div>
+              </div>
+            )}
 
             {/* Year Filter */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -964,13 +1099,9 @@ const Dataroom = () => {
             </div>
 
             {/* Clear Filters Button */}
-            {(documentTypeFilter !== 'all' || selectedYear !== 'all' || searchQuery.trim()) && (
+            {(documentTypeFilter !== 'all' || selectedYear !== 'all' || searchQuery.trim() || (documentTypeFilter === 'financial' && financialSubcategoryFilter !== 'all')) && (
               <button 
-                onClick={() => {
-                  setDocumentTypeFilter('all');
-                  setSelectedYear('all');
-                  setSearchQuery('');
-                }}
+                onClick={handleClearFilters}
                 style={{
                   background: '#FF4D80',
                   color: '#fff',
@@ -1124,25 +1255,17 @@ const Dataroom = () => {
 
         {filteredDocuments.length > 0 && (
           <div className="dru-view-all-section">
-            <button className="dru-view-all-btn">
+            <button className="dru-view-all-btn" onClick={handleViewAllDocuments}>
               <svg width="16" height="16" fill="none" viewBox="0 0 24 24">
                 <polyline points="6,9 12,15 18,9" stroke="currentColor" strokeWidth="2"/>
               </svg>
-              View All ({documents.length})
+              {showAllDocuments ? 'Show Less' : `View All (${documents.length})`}
             </button>
           </div>
         )}
       </div>
 
-      <DocumentUploadModal
-        open={modalOpen}
-        onClose={closeModal}
-        selectedType={selectedType}
-        selectedFinancialCategory={selectedFinancialCategory}
-        setSelectedFinancialCategory={setSelectedFinancialCategory}
-        financialCategories={financialCategories}
-        onDocumentUploaded={fetchDocuments}
-      />
+     
 
       {/* Details Modal */}
       {detailsModalOpen && selectedDocumentData && (

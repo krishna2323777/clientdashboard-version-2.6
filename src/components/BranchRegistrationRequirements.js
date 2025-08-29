@@ -1,13 +1,86 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaBuilding, FaTimes, FaInfoCircle, FaCog, FaClock, FaCheck, FaMapMarkerAlt, FaUsers, FaFileAlt, FaGlobe, FaShieldAlt, FaUpload, FaArrowRight, FaCalendar } from 'react-icons/fa';
+import { FaBuilding, FaTimes, FaInfoCircle, FaCog, FaClock, FaCheck, FaMapMarkerAlt, FaUsers, FaFileAlt, FaGlobe, FaShieldAlt, FaUpload, FaArrowRight, FaCalendar, FaChevronDown } from 'react-icons/fa';
 import { supabase } from './SupabaseClient';
 import './BranchRegistrationRequirements.css';
 
 const BranchRegistrationRequirements = () => {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
-  const totalSteps = 9;
+  const [selectedCountry, setSelectedCountry] = useState('netherlands');
+  const [showCountryDropdown, setShowCountryDropdown] = useState(false);
+  
+  // Define getTotalSteps function before using it
+  const getTotalSteps = () => {
+    return selectedCountry === 'netherlands' ? 9 : 8;
+  };
+  
+  const totalSteps = getTotalSteps();
+  
+  // Country configuration
+  const countries = [
+    { code: 'netherlands', name: 'Netherlands', flag: '🇳🇱' },
+    { code: 'france', name: 'France', flag: '🇫🇷' },
+    { code: 'spain', name: 'Spain', flag: '🇪🇸' },
+    { code: 'germany', name: 'Germany', flag: '🇩🇪' }
+  ];
+
+  const getCountryName = (code) => {
+    const country = countries.find(c => c.code === code);
+    return country ? country.name : 'Netherlands';
+  };
+
+  const getCountryFlag = (code) => {
+    const country = countries.find(c => c.code === code);
+    return country ? country.flag : '🇳🇱';
+  };
+
+  const getRegistrationAuthority = (code) => {
+    const authorities = {
+      netherlands: {
+        name: 'KvK Eindhoven',
+        address: {
+          line1: 'KvK Eindhoven',
+          line2: 'Branch Registration Department',
+          line3: 'JF Kennedylaan 2',
+          line4: '5612 AB Eindhoven',
+          line5: 'The Netherlands'
+        }
+      },
+      france: {
+        name: 'CCI France',
+        address: {
+          line1: 'CCI France',
+          line2: 'Branch Registration Department',
+          line3: '27 Avenue de Friedland',
+          line4: '75008 Paris',
+          line5: 'France'
+        }
+      },
+      spain: {
+        name: 'Cámara de Comercio de España',
+        address: {
+          line1: 'Cámara de Comercio de España',
+          line2: 'Branch Registration Department',
+          line3: 'Calle de Ribera del Loira, 12',
+          line4: '28042 Madrid',
+          line5: 'Spain'
+        }
+      },
+      germany: {
+        name: 'IHK Deutschland',
+        address: {
+          line1: 'IHK Deutschland',
+          line2: 'Branch Registration Department',
+          line3: 'Breite Straße 29',
+          line4: '10178 Berlin',
+          line5: 'Germany'
+        }
+      }
+    };
+    return authorities[code] || authorities.netherlands;
+  };
+
   const [companyData, setCompanyData] = useState({
     company_name: '',
     legal_form: '',
@@ -52,6 +125,7 @@ const BranchRegistrationRequirements = () => {
   const [uploadedFiles, setUploadedFiles] = useState({});
   const [uploadError, setUploadError] = useState(null);
   const [coverLetterExpanded, setCoverLetterExpanded] = useState(false);
+  const [showSupportPopup, setShowSupportPopup] = useState(false);
 
   const steps = [
     { id: 1, name: 'Requirements', active: currentStep >= 1 },
@@ -62,16 +136,14 @@ const BranchRegistrationRequirements = () => {
     { id: 6, name: 'Overview', active: currentStep >= 6 },
     { id: 7, name: 'Analysis', active: currentStep >= 7 },
     { id: 8, name: 'Forms', active: currentStep >= 8 },
-    { id: 9, name: 'Shipping', active: currentStep >= 9 }
+    ...(selectedCountry === 'netherlands' ? [{ id: 9, name: 'Shipping', active: currentStep >= 9 }] : [])
   ];
 
-  const handleClose = () => {
-    navigate('/corporate-hub');
-  };
+
 
   const handleBack = () => {
-    navigate('/corporate-hub');
-  };
+    navigate('/business');
+  }
 
   const handleContinue = () => {
     if (currentStep < totalSteps) {
@@ -107,6 +179,27 @@ const BranchRegistrationRequirements = () => {
       startAnalysis();
     }
   }, [currentStep]);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (showCountryDropdown && !event.target.closest('.branch-reg-country-selector')) {
+        setShowCountryDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showCountryDropdown]);
+
+  // Handle country change - redirect from step 9 to step 8 for non-Netherlands countries
+  useEffect(() => {
+    if (currentStep === 9 && selectedCountry !== 'netherlands') {
+      setCurrentStep(8);
+    }
+  }, [selectedCountry, currentStep]);
 
   const fetchCompanyData = async () => {
     setLoading(true);
@@ -818,6 +911,10 @@ const BranchRegistrationRequirements = () => {
     return 0;
   };
 
+  const shouldShowSupportPopup = () => {
+    return selectedCountry !== 'netherlands';
+  };
+
   return (
     <div className="branch-reg-page-container">
       {/* Header */}
@@ -827,13 +924,41 @@ const BranchRegistrationRequirements = () => {
             <FaBuilding />
           </div>
           <div className="branch-reg-header-content">
-            <h1 className="branch-reg-header-title">Branch Registration - Netherlands</h1>
-            <p className="branch-reg-header-subtitle">{steps[currentStep - 1]?.name || 'Requirements'} - Step {currentStep} of {totalSteps}</p>
+            <h1 className="branch-reg-header-title">{getCountryName(selectedCountry)} Branch Registration</h1>
+            <p className="branch-reg-header-subtitle">{steps[currentStep - 1]?.name || 'Requirements'} - Step {currentStep} of {getTotalSteps()}</p>
           </div>
         </div>
-        <button className="branch-reg-close-btn" onClick={handleClose}>
-          <FaTimes />
-        </button>
+        <div className="branch-reg-header-right">
+          {/* Country Selector */}
+          <div className="branch-reg-country-selector">
+            <button 
+              className="branch-reg-country-btn"
+              onClick={() => setShowCountryDropdown(!showCountryDropdown)}
+            >
+              <span className="branch-reg-country-flag">{getCountryFlag(selectedCountry)}</span>
+              <span className="branch-reg-country-name">{getCountryName(selectedCountry)}</span>
+              <FaChevronDown className={`branch-reg-dropdown-icon ${showCountryDropdown ? 'branch-reg-dropdown-icon-open' : ''}`} />
+            </button>
+            {showCountryDropdown && (
+              <div className="branch-reg-country-dropdown">
+                {countries.map((country) => (
+                  <button
+                    key={country.code}
+                    className={`branch-reg-country-option ${selectedCountry === country.code ? 'branch-reg-country-option-selected' : ''}`}
+                    onClick={() => {
+                      setSelectedCountry(country.code);
+                      setShowCountryDropdown(false);
+                    }}
+                  >
+                    <span className="branch-reg-country-flag">{country.flag}</span>
+                    <span className="branch-reg-country-name">{country.name}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+        </div>
       </div>
 
       {/* Progress Bar */}
@@ -874,7 +999,7 @@ const BranchRegistrationRequirements = () => {
                     </div>
                     <div className="branch-reg-document-content">
                       <h3 className="branch-reg-document-title">Proof of address</h3>
-                      <p className="branch-reg-document-desc">Business address in the Netherlands</p>
+                      <p className="branch-reg-document-desc">Business address in {getCountryName(selectedCountry)}</p>
                     </div>
                   </div>
                   
@@ -894,7 +1019,7 @@ const BranchRegistrationRequirements = () => {
                     </div>
                     <div className="branch-reg-document-content">
                       <h3 className="branch-reg-document-title">Business activities</h3>
-                      <p className="branch-reg-document-desc">Description of planned activities in the Netherlands</p>
+                      <p className="branch-reg-document-desc">Description of planned activities in {getCountryName(selectedCountry)}</p>
                     </div>
                   </div>
 
@@ -912,49 +1037,50 @@ const BranchRegistrationRequirements = () => {
                 </div>
               </div>
 
-              {/* Right Column - Forms We'll Generate */}
+              {/* Right Column - Official Letters */}
               <div className="branch-reg-column">
-                <h2 className="branch-reg-section-title">Forms We'll Generate</h2>
-                <div className="branch-reg-forms-list">
-                  <div className="branch-reg-form-card">
-                    <div className="branch-reg-form-icon">
+                <h2 className="branch-reg-section-title">Official Letters</h2>
+                <div className="branch-reg-letters-list">
+                  <div className="branch-reg-letter-card">
+                    <div className="branch-reg-letter-icon">
                       <FaFileAlt />
                     </div>
-                    <div className="branch-reg-form-content">
-                      <h3 className="branch-reg-form-title">Form 6</h3>
-                      <p className="branch-reg-form-desc">Registration of a non-resident legal entity</p>
+                    <div className="branch-reg-letter-content">
+                      <h3 className="branch-reg-letter-title">Registration of a Non-Resident Legal Entity</h3>
+                      <p className="branch-reg-letter-desc">Primary registration document for your foreign entity</p>
                     </div>
                   </div>
                   
-                  <div className="branch-reg-form-card">
-                    <div className="branch-reg-form-icon">
+                  <div className="branch-reg-letter-card">
+                    <div className="branch-reg-letter-icon">
                       <FaFileAlt />
                     </div>
-                    <div className="branch-reg-form-content">
-                      <h3 className="branch-reg-form-title">Form 9</h3>
-                      <p className="branch-reg-form-desc">Registration of a branch office</p>
+                    <div className="branch-reg-letter-content">
+                      <h3 className="branch-reg-letter-title">Registration of a Branch Office</h3>
+                      <p className="branch-reg-letter-desc">Establishes your branch presence in the target country</p>
                     </div>
                   </div>
                   
-                  <div className="branch-reg-form-card">
-                    <div className="branch-reg-form-icon">
+                  <div className="branch-reg-letter-card">
+                    <div className="branch-reg-letter-icon">
                       <FaFileAlt />
                     </div>
-                    <div className="branch-reg-form-content">
-                      <h3 className="branch-reg-form-title">Form 11</h3>
-                      <p className="branch-reg-form-desc">Registration of an official of a legal entity</p>
+                    <div className="branch-reg-letter-content">
+                      <h3 className="branch-reg-letter-title">Registration of Company Officials</h3>
+                      <p className="branch-reg-letter-desc">Registers directors and representatives with authorities</p>
+                    </div>
+                  </div>
+                  
+                  <div className="branch-reg-letter-card">
+                    <div className="branch-reg-letter-icon">
+                      <FaFileAlt />
+                    </div>
+                    <div className="branch-reg-letter-content">
+                      <h3 className="branch-reg-letter-title">Authorized Representative Registration</h3>
+                      <p className="branch-reg-letter-desc">Registers authorized representatives and their powers</p>
                     </div>
                   </div>
                 </div>
-                <div className="branch-reg-form-card">
-                    <div className="branch-reg-form-icon">
-                       <FaFileAlt />
-                     </div>
-                    <div className="branch-reg-form-content">
-                      <h3 className="branch-reg-form-title">Form 13</h3>
-                      <p className="branch-reg-form-desc">Registration of an official of a legal entity</p>
-                      </div>
-                    </div>
 
                  <div className="branch-reg-document-card">
                      <div className="branch-reg-document-icon">
@@ -1062,7 +1188,7 @@ const BranchRegistrationRequirements = () => {
           <div className="branch-reg-company-info">
             <div className="branch-reg-form-container">
               <h2 className="branch-reg-form-title">Legal Entity Information</h2>
-              <p className="branch-reg-form-subtitle">Form 6: Registration of a non-resident legal entity</p>
+              <p className="branch-reg-form-subtitle">Registration of a Non-Resident Legal Entity</p>
               
               {loading ? (
                 <div className="branch-reg-loading">Loading company data...</div>
@@ -1347,7 +1473,7 @@ const BranchRegistrationRequirements = () => {
             <div className="branch-reg-form-container">
               <div className="branch-reg-info-banner">
                 <FaInfoCircle className="branch-reg-info-icon" />
-                <p>This section collects information for Form 9: Registration of a branch office. All fields are optional - you can continue without filling them.</p>
+                <p>This section collects information for Branch Office Registration. All fields are optional - you can continue without filling them.</p>
               </div>
               
               {loading ? (
@@ -1570,7 +1696,7 @@ const BranchRegistrationRequirements = () => {
           <div className="branch-reg-officials">
             <div className="branch-reg-form-container">
               <h2 className="branch-reg-form-title">Officials Information</h2>
-              <p className="branch-reg-form-subtitle">Form 13: Registration of an authorized representative</p>
+              <p className="branch-reg-form-subtitle">Registration of Company Officials and Representatives</p>
               
               {/* Directors Count Info */}
               <div className="branch-reg-info-banner" style={{ marginBottom: '24px' }}>
@@ -1930,7 +2056,7 @@ const BranchRegistrationRequirements = () => {
                     <FaFileAlt />
                   </div>
                   <h2 className="branch-reg-analysis-title">Analyzing your data...</h2>
-                  <p className="branch-reg-analysis-subtitle">We're checking your information for completeness and compliance with KvK requirements.</p>
+                  <p className="branch-reg-analysis-subtitle">We're checking your information for completeness and compliance with {getCountryName(selectedCountry)} registration requirements.</p>
                   <div className="branch-reg-progress-bar-analysis">
                     <div className="branch-reg-progress-fill"></div>
                   </div>
@@ -1941,7 +2067,7 @@ const BranchRegistrationRequirements = () => {
                     <FaFileAlt className="branch-reg-section-icon" />
                     <h2 className="branch-reg-form-title">Data Analysis Results</h2>
                   </div>
-                  <p className="branch-reg-form-subtitle">We've analyzed your information for completeness and compliance with KvK requirements.</p>
+                  <p className="branch-reg-form-subtitle">We've analyzed your information for completeness and compliance with {getCountryName(selectedCountry)} registration requirements.</p>
                   
                   {getMissingFields().length > 0 && (
                     <div className="branch-reg-missing-info">
@@ -1959,13 +2085,13 @@ const BranchRegistrationRequirements = () => {
                     </div>
                   )}
 
-                  {/* Required Forms Overview */}
+                  {/* Required Documents Overview */}
                   <div className="branch-reg-forms-overview">
                     <div className="branch-reg-section-header">
                       <FaFileAlt className="branch-reg-section-icon" />
-                      <h3 className="branch-reg-section-title">Required Forms Overview</h3>
+                      <h3 className="branch-reg-section-title">Required Documents Overview</h3>
                     </div>
-                    <p className="branch-reg-forms-subtitle">Based on your data, the following forms will be generated in the next step:</p>
+                    <p className="branch-reg-forms-subtitle">Based on your data, the following documents will be generated in the next step:</p>
                     
                     <div className="branch-reg-forms-list">
                       <div className="branch-reg-form-item">
@@ -1973,8 +2099,8 @@ const BranchRegistrationRequirements = () => {
                           <FaFileAlt />
                         </div>
                         <div className="branch-reg-form-item-content">
-                          <h4 className="branch-reg-form-item-title">Form 6: Registration of a Non-Resident Legal Entity</h4>
-                          <p className="branch-reg-form-item-desc">Primary registration document for your foreign entity in the Netherlands</p>
+                          <h4 className="branch-reg-form-item-title">Registration of a Non-Resident Legal Entity</h4>
+                          <p className="branch-reg-form-item-desc">Primary registration document for your foreign entity in {getCountryName(selectedCountry)}</p>
                         </div>
                       </div>
                       
@@ -1983,8 +2109,8 @@ const BranchRegistrationRequirements = () => {
                           <FaFileAlt />
                         </div>
                         <div className="branch-reg-form-item-content">
-                          <h4 className="branch-reg-form-item-title">Form 9: Registration of a Branch Office</h4>
-                          <p className="branch-reg-form-item-desc">Establishes your branch presence in the Netherlands</p>
+                          <h4 className="branch-reg-form-item-title">Registration of a Branch Office</h4>
+                          <p className="branch-reg-form-item-desc">Establishes your branch presence in {getCountryName(selectedCountry)}</p>
                         </div>
                       </div>
                       
@@ -1993,7 +2119,7 @@ const BranchRegistrationRequirements = () => {
                           <FaFileAlt />
                         </div>
                         <div className="branch-reg-form-item-content">
-                          <h4 className="branch-reg-form-item-title">Form 11: Registration of an Official of a Legal Entity</h4>
+                          <h4 className="branch-reg-form-item-title">Registration of Company Officials</h4>
                           <p className="branch-reg-form-item-desc">Registers {officialsData.length} official(s) with their authorities and responsibilities</p>
                         </div>
                       </div>
@@ -2008,18 +2134,46 @@ const BranchRegistrationRequirements = () => {
         {currentStep === 8 && (
           <div className="branch-reg-forms">
             <div className="branch-reg-form-container">
-              <div className="branch-reg-section-header">
-                <FaFileAlt className="branch-reg-section-icon" />
-                <h2 className="branch-reg-form-title">Form Generation & Submission</h2>
-              </div>
-              <p className="branch-reg-form-subtitle">Generate the required KvK forms, sign them, and upload the completed versions below. You can continue without uploading any forms if you prefer to do this later.</p>
+              {shouldShowSupportPopup() ? (
+                <div className="branch-reg-support-popup">
+                  <div className="branch-reg-support-content">
+                    <div className="branch-reg-support-icon">
+                      <FaInfoCircle />
+                    </div>
+                    <h2 className="branch-reg-support-title">Contact Our Support Team</h2>
+                    <p className="branch-reg-support-message">
+                      For branch registration in {getCountryName(selectedCountry)} our specialized team will assist you with the process. Please contact our support team for personalized assistance.
+                    </p>
+                    <div className="branch-reg-support-actions">
+                      <a 
+                        href="mailto:support@houseofcompanies.io" 
+                        className="branch-reg-support-email-btn"
+                      >
+                        📧 Email Support
+                      </a>
+                      <p className="branch-reg-support-email">
+                        support@houseofcompanies.io
+                      </p>
+                    </div>
+                    <div className="branch-reg-support-note">
+                      <p>Our team will reach out to you within 24 hours to guide you through the {getCountryName(selectedCountry)} branch registration process.</p>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="branch-reg-section-header">
+                    <FaFileAlt className="branch-reg-section-icon" />
+                    <h2 className="branch-reg-form-title">Document Generation & Submission</h2>
+                  </div>
+                  <p className="branch-reg-form-subtitle">Generate the required registration documents, sign them, and upload the completed versions below. You can continue without uploading any documents if you prefer to do this later.</p>
               
-              {/* Form 6 Section */}
+              {/* Legal Entity Registration Section */}
               <div className="branch-reg-form-section">
                 <div className="branch-reg-form-section-header" onClick={() => toggleFormSection('form6')}>
                   <div className="branch-reg-form-section-title">
                     <FaFileAlt className="branch-reg-form-section-icon" />
-                    <h3>Form 6: Registration of a Non-Resident Legal Entity</h3>
+                    <h3>Registration of a Non-Resident Legal Entity</h3>
                   </div>
                   <span className="branch-reg-expand-icon">
                     {expandedFormSection === 'form6' ? '▲' : '▼'}
@@ -2028,7 +2182,7 @@ const BranchRegistrationRequirements = () => {
                 
                 {expandedFormSection === 'form6' && (
                   <div className="branch-reg-form-section-content">
-                    <p className="branch-reg-form-description">Primary registration document for your foreign entity in the Netherlands. Captures essential information about your company structure, activities, and identity.</p>
+                    <p className="branch-reg-form-description">Primary registration document for your foreign entity in {getCountryName(selectedCountry)}. Captures essential information about your company structure, activities, and identity.</p>
                     
                     <div className="branch-reg-key-sections">
                       <h4>Key Sections</h4>
@@ -2052,10 +2206,10 @@ const BranchRegistrationRequirements = () => {
 
                     <div className="branch-reg-form-actions">
                       <button className="branch-reg-download-btn" onClick={() => handleDownloadTemplate('form6')}>
-                        ⬇ Download Form Template
+                        ⬇ Download Template
                       </button>
                       <button className="branch-reg-generate-btn" onClick={() => handleGenerateForm('form6')}>
-                        ⚡ Generate Form 6
+                        ⚡ Generate Document
                       </button>
                       <label htmlFor="file-upload-form6" className="branch-reg-upload-btn">
                         {uploading['form6'] ? 'Uploading...' : 'Upload Signed Form'}
@@ -2079,12 +2233,12 @@ const BranchRegistrationRequirements = () => {
                 )}
               </div>
 
-              {/* Form 9 Section */}
+              {/* Branch Office Registration Section */}
               <div className="branch-reg-form-section">
                 <div className="branch-reg-form-section-header" onClick={() => toggleFormSection('form9')}>
                   <div className="branch-reg-form-section-title">
                     <FaFileAlt className="branch-reg-form-section-icon" />
-                    <h3>Form 9: Registration of a Branch Office</h3>
+                    <h3>Registration of a Branch Office</h3>
                   </div>
                   <span className="branch-reg-expand-icon">
                     {expandedFormSection === 'form9' ? '▲' : '▼'}
@@ -2093,14 +2247,14 @@ const BranchRegistrationRequirements = () => {
                 
                 {expandedFormSection === 'form9' && (
                   <div className="branch-reg-form-section-content">
-                    <p className="branch-reg-form-description">Establishes your branch presence in the Netherlands and captures specific information about your branch operations.</p>
+                    <p className="branch-reg-form-description">Establishes your branch presence in {getCountryName(selectedCountry)} and captures specific information about your branch operations.</p>
                     
                     <div className="branch-reg-form-actions">
                       <button className="branch-reg-download-btn" onClick={() => handleDownloadTemplate('form9')}>
-                        ⬇ Download Form Template
+                        ⬇ Download Template
                       </button>
                       <button className="branch-reg-generate-btn" onClick={() => handleGenerateForm('form9')}>
-                        ⚡ Generate Form 9
+                        ⚡ Generate Document
                       </button>
                       <label htmlFor="file-upload-form9" className="branch-reg-upload-btn">
                         {uploading['form9'] ? 'Uploading...' : 'Upload Signed Form'}
@@ -2124,12 +2278,12 @@ const BranchRegistrationRequirements = () => {
                 )}
               </div>
 
-              {/* Form 11 Section */}
+              {/* Company Officials Registration Section */}
               <div className="branch-reg-form-section">
                 <div className="branch-reg-form-section-header" onClick={() => toggleFormSection('form11')}>
                   <div className="branch-reg-form-section-title">
                     <FaFileAlt className="branch-reg-form-section-icon" />
-                    <h3>Form 11: Registration of an Official of a Legal Entity</h3>
+                    <h3>Registration of Company Officials</h3>
                   </div>
                   <span className="branch-reg-expand-icon">
                     {expandedFormSection === 'form11' ? '▲' : '▼'}
@@ -2142,10 +2296,10 @@ const BranchRegistrationRequirements = () => {
                     
                     <div className="branch-reg-form-actions">
                       <button className="branch-reg-download-btn" onClick={() => handleDownloadTemplate('form11')}>
-                        ⬇ Download Form Template
+                        ⬇ Download Template
                       </button>
                       <button className="branch-reg-generate-btn" onClick={() => handleGenerateForm('form11')}>
-                        ⚡ Generate Form 11
+                        ⚡ Generate Document
                       </button>
                       <label htmlFor="file-upload-form11" className="branch-reg-upload-btn">
                         {uploading['form11'] ? 'Uploading...' : 'Upload Signed Form'}
@@ -2175,14 +2329,16 @@ const BranchRegistrationRequirements = () => {
                 <div className="branch-reg-progress-bar-forms">
                   <div className="branch-reg-progress-fill-forms" style={{ width: `${getCompletionPercentage()}%` }}></div>
                 </div>
-                <p className="branch-reg-progress-text">{getCompletionPercentage()}% Complete - {getUploadedCount()} of 3 forms uploaded</p>
-                <p className="branch-reg-progress-note">You can continue without uploading all forms. You'll have the option to complete this step later.</p>
+                <p className="branch-reg-progress-text">{getCompletionPercentage()}% Complete - {getUploadedCount()} of 3 documents uploaded</p>
+                <p className="branch-reg-progress-note">You can continue without uploading all documents. You'll have the option to complete this step later.</p>
               </div>
+                </>
+              )}
             </div>
           </div>
         )}
 
-        {currentStep === 9 && (
+        {currentStep === 9 && selectedCountry === 'netherlands' && (
           <div className="branch-reg-shipping">
             <div className="branch-reg-form-container">
               <div className="branch-reg-section-header">
@@ -2199,19 +2355,19 @@ const BranchRegistrationRequirements = () => {
                 <div className="branch-reg-checklist-items">
                   <div className="branch-reg-checklist-item">
                     <span className="branch-reg-checklist-icon">×</span>
-                    <span className="branch-reg-checklist-text">Form 6 (completed and signed)</span>
+                    <span className="branch-reg-checklist-text">Legal Entity Registration (completed and signed)</span>
                   </div>
                   <div className="branch-reg-checklist-item">
                     <span className="branch-reg-checklist-icon">×</span>
-                    <span className="branch-reg-checklist-text">Form 9 (completed and signed)</span>
+                    <span className="branch-reg-checklist-text">Branch Office Registration (completed and signed)</span>
                   </div>
                   <div className="branch-reg-checklist-item">
                     <span className="branch-reg-checklist-icon">×</span>
-                    <span className="branch-reg-checklist-text">Form 11 (completed and signed in two places)</span>
+                    <span className="branch-reg-checklist-text">Company Officials Registration (completed and signed)</span>
                   </div>
                   <div className="branch-reg-checklist-item">
                     <span className="branch-reg-checklist-icon">×</span>
-                    <span className="branch-reg-checklist-text">Form 13 (if applicable completed and signed)</span>
+                    <span className="branch-reg-checklist-text">Authorized Representative Registration (if applicable)</span>
                   </div>
                   <div className="branch-reg-checklist-item">
                     <span className="branch-reg-checklist-icon">×</span>
@@ -2256,11 +2412,11 @@ const BranchRegistrationRequirements = () => {
               <div className="branch-reg-shipping-address">
                 <h3 className="branch-reg-shipping-section-title">Shipping Address</h3>
                 <div className="branch-reg-address-card">
-                  <div className="branch-reg-address-line">KvK Eindhoven</div>
-                  <div className="branch-reg-address-line">Branch Registration Department</div>
-                  <div className="branch-reg-address-line">JF Kennedylaan 2</div>
-                  <div className="branch-reg-address-line">5612 AB Eindhoven</div>
-                  <div className="branch-reg-address-line">The Netherlands</div>
+                  <div className="branch-reg-address-line">{getRegistrationAuthority(selectedCountry).address.line1}</div>
+                  <div className="branch-reg-address-line">{getRegistrationAuthority(selectedCountry).address.line2}</div>
+                  <div className="branch-reg-address-line">{getRegistrationAuthority(selectedCountry).address.line3}</div>
+                  <div className="branch-reg-address-line">{getRegistrationAuthority(selectedCountry).address.line4}</div>
+                  <div className="branch-reg-address-line">{getRegistrationAuthority(selectedCountry).address.line5}</div>
                 </div>
               </div>
 
@@ -2275,13 +2431,13 @@ const BranchRegistrationRequirements = () => {
                 
                 {coverLetterExpanded && (
                   <div className="branch-reg-cover-letter-content">
-                    <p>Dear KvK Eindhoven,</p>
-                    <p>Please find enclosed the required documents for branch registration of [Company Name] in the Netherlands.</p>
+                    <p>Dear {getRegistrationAuthority(selectedCountry).name},</p>
+                    <p>Please find enclosed the required documents for branch registration of [Company Name] in {getCountryName(selectedCountry)}.</p>
                     <p><strong>Enclosed Documents:</strong></p>
                     <ul>
-                      <li>Form 6: Registration of a Non-Resident Legal Entity</li>
-                      <li>Form 9: Registration of a Branch Office</li>
-                      <li>Form 11: Registration of an Official of a Legal Entity</li>
+                      <li>Legal Entity Registration Document</li>
+                      <li>Branch Office Registration Document</li>
+                      <li>Company Officials Registration Document</li>
                       <li>Supporting company documents</li>
                       <li>Personal identification documents</li>
                     </ul>
@@ -2312,7 +2468,7 @@ const BranchRegistrationRequirements = () => {
           {currentStep > 1 ? 'Previous' : 'Back'}
         </button>
         <button className="branch-reg-continue-btn" onClick={handleContinue}>
-          {currentStep === totalSteps ? 'Finish' : 'Continue'}
+          {currentStep === getTotalSteps() ? 'Finish' : 'Continue'}
         </button>
       </div>
     </div>

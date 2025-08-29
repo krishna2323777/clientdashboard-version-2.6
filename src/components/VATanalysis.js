@@ -21,9 +21,10 @@ import html2canvas from 'html2canvas';
 import { useRef } from 'react';
 
 
+
 const tutorialImages = [step1, step2, step3, step4, step5, step6, step7, step8];
 
-const VAT = () => {
+const VATanalysis = () => {
   const [activeTab, setActiveTab] = useState('Overview');
   const [selectedStrategy, setSelectedStrategy] = useState('Centralize EU VAT Registrations');
   const [showReport, setShowReport] = useState(false);
@@ -304,7 +305,7 @@ const VAT = () => {
       case 'Overview':
         return (
           <div style={styles.chartContainer}>
-            <h4 className='h41'>Monthly VAT Breakdown</h4>
+            <h4>Monthly VAT Breakdown</h4>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" />
@@ -324,7 +325,7 @@ const VAT = () => {
         return (
           <div style={styles.chartRow}>
             <div style={styles.chartHalf}>
-              <h4 className='h41'>Complex VAT Scenarios</h4>
+              <h4>Complex VAT Scenarios</h4>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -338,7 +339,7 @@ const VAT = () => {
               </ResponsiveContainer>
             </div>
             <div style={styles.chartHalf}>
-              <h4 className='h41'>VAT Distribution for Jan</h4>
+              <h4>VAT Distribution for Jan</h4>
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
                   <Pie
@@ -362,7 +363,7 @@ const VAT = () => {
         const selected = optimizationDetails[selectedStrategy];
         return (
           <div style={styles.chartContainer}>
-            <h4 className='h41'>VAT Optimization Opportunities</h4>
+            <h4>VAT Optimization Opportunities</h4>
             <p>Based on your current VAT position, we've identified the following optimization opportunities:</p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
               {Object.keys(optimizationDetails).map((opt, idx) => (
@@ -392,7 +393,7 @@ const VAT = () => {
       case 'VAT Return Filing':
         return (
           <div style={styles.chartContainer}>
-            <h4 className='h41'>VAT Return Filing Assistant</h4>
+            <h4>VAT Return Filing Assistant</h4>
             <p>Use our VAT Return Filing Assistant to prepare and submit your VAT return without an accountant.</p>
             <div style={{ display: 'flex', gap: 30, marginTop: 20 }}>
               <div style={{ flex: 1, backgroundColor: '#e7f0ff', padding: 20, borderRadius: 10 }}>
@@ -444,7 +445,7 @@ const VAT = () => {
               <>
                 {/* Main VAT Boxes Section (Page 1 of PDF) */}
                 <div style={{ marginTop: 40 }} ref={reportRef}>
-                  < h3 className='h31' style={{ marginBottom: 10 }}>VAT Analysis in Tax Return Format</h3>
+                  <h3 style={{ marginBottom: 10 }}>VAT Analysis in Tax Return Format</h3>
 
                   {renderVATBoxSection('1a. Sales Taxed at the Standard Rate (21%)', transactions.filter(txn => txn.vat_category === '1a'))}
                   {renderVATBoxSection('1b. Sales Taxed at the Reduced Rate (9%)', transactions.filter(txn => txn.vat_category === '1b'))}
@@ -458,7 +459,7 @@ const VAT = () => {
 
                 {/* Summary Section (Page 2 of PDF) */}
                 <div ref={summaryRef} style={{ marginTop: 40 }}>
-                  <h3 className='h31'>Summary</h3>
+                  <h3>Summary</h3>
                   <table style={{ ...styles.table, fontWeight: 'bold' }}>
                     <tbody>
                       <tr>
@@ -496,7 +497,7 @@ const VAT = () => {
                     </tbody>
                   </table>
 
-                  <h4 className='h41' style={{ marginTop: 20, color: 'green' }}>
+                  <h4 style={{ marginTop: 20, color: 'green' }}>
                     VAT Payable (VAT Collected - VAT Deductible): {calculateNetVAT()}
                   </h4>
 
@@ -647,24 +648,9 @@ const VAT = () => {
       <div style={{ textAlign: 'right', marginBottom: 10 }}>
         <input type="file" multiple accept=".pdf" onChange={handleFileChange} />
         <button onClick={uploadFile} style={styles.uploadBtn}>Upload PDF</button>
-
-        {/* START: Corrected Button and Spinner Group */}
-        <span style={{ display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle' }}>
-          <button
-            onClick={triggerVAT}
-            style={{
-              ...styles.processBtn,
-              ...(isProcessing && styles.processingActiveBtn)
-            }}
-            disabled={isProcessing}
-          >
-            {isProcessing ? "Processing..." : "VAT Processing"}
-          </button>
-
-          {/* The spinner is now inside the span, ensuring it stays with the button */}
-          {isProcessing && <div style={styles.inlineSpinner}></div>}
-        </span>
-        {/* END: Corrected Button and Spinner Group */}
+        <button onClick={triggerVAT} style={styles.processBtn} disabled={isProcessing}>
+          {isProcessing ? "Processing..." : "VAT Processing"}
+        </button>
 
         <button
           onClick={() => {
@@ -701,7 +687,7 @@ const VAT = () => {
 
       {showInvoices && (
         <div style={styles.tableContainer}>
-          <h4 className='h41'>Extracted Transactions</h4>
+          <h4>Extracted Transactions</h4>
 
           {/* Filters Row */}
           <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
@@ -774,7 +760,14 @@ const VAT = () => {
       )}
 
 
-
+      {isProcessing && (
+        <div style={styles.overlay}>
+          <div style={styles.spinnerContainer}>
+            <div style={styles.spinner}></div>
+            <p style={styles.processingText}>Processing VAT... Please wait</p>
+          </div>
+        </div>
+      )}
 
 
     </div>
@@ -784,13 +777,13 @@ const VAT = () => {
 const SummaryCard = ({ title, value }) => (
   <div style={styles.card}>
     <h5 style={{ marginBottom: 5 }}>{title}</h5>
-    <h3 className='h31' style={{color:'#000'}}>{value}</h3>
+    <h3>{value}</h3>
   </div>
 );
 
 const styles = {
   container: { padding: '30px', fontFamily: 'Segoe UI', backgroundColor: '#f8f9fa', minHeight: '100vh' },
-  heading: { textAlign: 'center', fontSize: 28, marginBottom: 20,color:'#000' },
+  heading: { textAlign: 'center', fontSize: 28, marginBottom: 20 },
   summaryRow: { display: 'flex', justifyContent: 'space-around', marginBottom: 30 },
   tabNav: { display: 'flex', gap: 20, borderBottom: '1px solid #ccc', paddingBottom: 10, marginBottom: 20 },
   tab: { background: 'none', border: 'none', fontSize: 16, padding: '8px 16px', cursor: 'pointer' },
@@ -813,29 +806,49 @@ const styles = {
   },
   table: { width: '100%', borderCollapse: 'collapse', marginTop: 20 },
   th: { borderBottom: '1px solid #ccc', padding: '8px', backgroundColor: '#f2f2f2', textAlign: 'left' },
-  td: { borderBottom: '1px solid #ddd', padding: '8px',color:"#000" },
+  td: { borderBottom: '1px solid #ddd', padding: '8px' },
   chartRow: { display: 'flex', justifyContent: 'space-between', gap: '20px', marginTop: 30, padding: 20, backgroundColor: '#fff', borderRadius: 10, boxShadow: '0 2px 10px rgba(0,0,0,0.1)' },
   chartHalf: { flex: 1 },
-  inlineSpinner: {
-    width: '20px',
-    height: '20px',
-    border: '3px solid #f3f3f3',
-    borderTop: '3px solid #007bff',
-    borderRadius: '50%',
-    animation: 'spin 1s linear infinite',
-    marginLeft: '15px' // Adds space between the button and the spinner
+  overlay: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',  // Semi-transparent black
+    zIndex: 9999,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
-  // ADD THIS STYLE for the red, disabled button state
-  processingActiveBtn: {
-    backgroundColor: '#dc3545', // Red color
-    cursor: 'not-allowed'     // Shows a "disabled" cursor on hover
+  spinnerContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  spinner: {
+    width: '50px',
+    height: '50px',
+    border: '5px solid #f3f3f3',
+    borderTop: '5px solid #007bff',
+    borderRadius: '50%',
+    animation: 'spin 1s linear infinite',
+  },
+
+  processingText: {
+    marginTop: '20px',
+    fontSize: '18px',
+    color: 'white',
+    fontWeight: 'bold',
   }
 };
 
 const renderVATBoxSection = (title, boxTransactions = []) => (
   <div style={{ marginBottom: 30 }}>
-    <h4 className='h41' style={{ marginBottom: 10 }}>{title}</h4>
+    <h4 style={{ marginBottom: 10 }}>{title}</h4>
     <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 10 }}>
       <thead>
         <tr style={{ backgroundColor: '#f2f2f2' }}>
@@ -880,4 +893,4 @@ const renderVATBoxSection = (title, boxTransactions = []) => (
 );
 
 
-export default VAT;
+export default VATanalysis;
